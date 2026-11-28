@@ -1,0 +1,10 @@
+{
+  "title": "Long Odds",
+  "audio": { "files": ["kit.cx.js", "music.cx.js"], "var": "LO_AUDIO" },
+  "prebuild": ["scripts/build-art.mjs"],
+  "pages": [
+    ["src/game.tpl.html", "dist/long-odds.html"],
+    ["src/soundboard.tpl.html", "dist/soundboard.html"]
+  ],
+  "checks": ["scripts/validate.mjs", "scripts/simulate.mjs"]
+}

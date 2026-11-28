@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:">
+<title>Long Odds</title>
+<style>
+/*inline:src/game.css*/
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" aria-hidden="true"></div><div id="shade" aria-hidden="true"></div>
+
+  <header id="hud">
+    <div class="brand"><img id="logo" alt="" hidden><span id="title"></span></div>
+    <div class="hudmid" id="h-turn"></div>
+    <div class="tools">
+      <span class="score"><small>Score</small><b id="h-score">0</b></span>
+      <button type="button" class="tool" id="b-pause" aria-label="Pause">II</button>
+      <button type="button" class="tool" id="b-mute" aria-label="Sound on" aria-pressed="false">SND</button>
+    </div>
+  </header>
+
+  <div class="duelist" id="rival"><div class="port" id="rival-port"><div class="life" id="mlife">30</div></div><div class="who"><span id="rival-name"></span><small id="rival-tag"></small></div></div>
+  <div id="row" role="group" aria-label="Risks this turn"></div>
+  <p id="hint" aria-live="polite"></p>
+  <div id="fuse" hidden><i></i></div>
+  <div id="tray" aria-live="polite"></div>
+  <div class="duelist" id="lead"><div class="port" id="lead-port"><div class="life" id="plife">30</div></div></div>
+  <div id="go"><button type="button" class="cta" id="btn" disabled>Resolve</button><div class="lab">Enter</div></div>
+
+  <section id="pick" hidden role="group" aria-label="Pick one">
+    <h2>Pick one</h2>
+    <div class="boons">
+      <button type="button" class="boon" id="boon-sure"><span class="key">1</span><small>Sure thing</small><b id="bs-amt"></b><span id="bs-what"></span><i class="res"></i></button>
+      <button type="button" class="boon" id="boon-chance"><span class="key">2</span><small id="bc-odds"></small><div class="pips" id="bc-pips"></div><b id="bc-amt"></b><span id="bc-what"></span><i class="res"></i></button>
+    </div>
+    <p id="pick-why"></p>
+  </section>
+
+  <div id="word" aria-hidden="true"></div>
+  <div id="banner" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas><div id="flash" aria-hidden="true"></div>
+
+  <section id="landing">
+    <div class="vs"><div class="vport" id="l-lead"></div><span>VS</span><div class="vport" id="l-rival"></div></div>
+    <h1 id="l-title"></h1>
+    <ol class="how">
+      <li><b id="l-rivalname"></b> plays the things that might go wrong. Each one shows how often it has happened and what it costs.</li>
+      <li>Put a token on a risk to <b>shield</b> it. Every token you hold back <b>strikes</b> him instead.</li>
+      <li>You cannot cover everything. Shield what is likely to cost more than a strike is worth.</li>
+    </ol>
+    <button type="button" class="cta big" id="b-start">Deal me in</button>
+    <div class="opts">
+      <label><input type="checkbox" id="o-flash" checked> Flashing effects</label>
+      <label><input type="checkbox" id="o-timer" checked> Turn timer</label>
+    </div>
+    <p class="warn">This game has bright flashes and screen shake. Switch them off above if you prefer.</p>
+  </section>
+
+  <section id="results" hidden>
+    <p class="kicker" id="r-kicker"></p>
+    <h1 id="r-rank"></h1>
+    <div class="r-stats">
+      <div><small>Score</small><b id="r-score">0</b></div>
+      <div><small>Clean decisions</small><b id="r-clean"></b></div>
+      <div><small>Best today</small><b id="r-best"></b></div>
+    </div>
+    <p id="r-cap"></p>
+    <ul id="r-debrief"></ul>
+    <button type="button" class="cta big" id="b-again">Play again</button>
+  </section>
+
+  <div id="paused" hidden><div><h2>Paused</h2><button type="button" class="cta" id="b-resume">Resume</button></div></div>
+</div>
+<script>
+/*inline:src/theme.js*/
+/*inline:src/gen/art-data.js*/
+/*inline:src/gen/audio-data.js*/
+// shared/audio.js is written for the first game and reads FR_AUDIO. Point it at this game's sounds.
+var FR_AUDIO = LO_AUDIO;
+/*inline:@shared/audio.js*/
+/*inline:src/cards.js*/
+/*inline:src/rules.js*/
+/*inline:src/ui.js*/
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ Short browser games, each delivered as one self-contained HTML file. Every game 
 | Game | Play | Notes |
 |---|---|---|
 | Flag Rush | `games/flag-rush/dist/flag-rush.html` | [Handoff](games/flag-rush/HANDOFF.md), [stakeholder page](games/flag-rush/STAKEHOLDER.md) |
+| Long Odds | `games/long-odds/dist/long-odds.html` | [Handoff](games/long-odds/HANDOFF.md), [stakeholder page](games/long-odds/STAKEHOLDER.md) |
 
 Each built file opens with a double-click. No server, no install.
 
@@ -14,7 +15,7 @@ Each built file opens with a double-click. No server, no install.
 
 ```
 games/<name>/
-  game.json      what the build needs: audio files, sprite sheet, pages, checks
+  game.json      what the build needs: audio files, sprite sheet, extra build steps, pages, checks
   src/           the game: cards, rules, screen code, templates, theme config
   art/           sprites as code (pxl)
   audio/         sound effects and music as code (chirp)

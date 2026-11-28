@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:">
+<title>Long Odds soundboard</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 24px 16px 60px; background: #14100c; color: #f3e7d3; font: 16px/1.45 "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 880px; margin: 0 auto; }
+h1 { margin: 0 0 4px; font: 700 30px/1.2 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+h2 { margin: 32px 0 4px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #d9a15a; }
+p { margin: 4px 0 12px; color: #c9b69b; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; }
+button { font: inherit; font-weight: 700; color: #f3e7d3; cursor: pointer; padding: 14px 12px; border-radius: 8px; border: 2px solid #8a5f2e; background: rgba(217,161,90,.12); text-align: left; }
+button small { display: block; font-weight: 400; font-size: 12px; color: #c9b69b; }
+button:hover { background: rgba(217,161,90,.26); }
+button:active { transform: translateY(2px); background: #8a5f2e; }
+button.storm { border-color: #3f8795; background: rgba(77,169,185,.12); }
+button.storm:hover { background: rgba(77,169,185,.26); }
+button.on { background: #8a5f2e; border-color: #d9a15a; }
+button.storm.on { background: #2d6471; border-color: #7fd0de; }
+button.big { background: #8a5f2e; border-color: #d9a15a; text-align: center; font-size: 18px; padding: 16px 28px; }
+#start { margin: 18px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+#status { color: #d9a15a; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Long Odds soundboard</h1>
+  <p>Turn your volume to where you normally keep it, then press the button. Every sound plays through the same compressor and limiter the game will use. Try laptop speakers as well as headphones.</p>
+  <button class="big" id="start">Turn sound on</button> <span id="status"></span>
+
+  <div id="board" hidden>
+    <h2>1. A full turn</h2>
+    <p>Three risk cards slam, a token shields one, a strike lands on the rival, then three cards flip: a hit, a block and a fizzle, and a good call. It plays over the base music stem.</p>
+    <div class="grid">
+      <button class="big" data-seq="turn">Play a full turn <small>about 14 seconds</small></button>
+    </div>
+
+    <h2>2. The table</h2>
+    <div class="grid">
+      <button data-play="card_slam">Card slam <small>rival plays a risk card, 3 takes</small></button>
+      <button data-play="card_deal_light">Card deal, light <small>boon cards</small></button>
+      <button data-play="token_place">Token place <small>shield a card</small></button>
+      <button data-play="token_remove">Token remove</button>
+      <button data-seq="slams">Three slams <small>the rival's row</small></button>
+    </div>
+
+    <h2>3. The strike</h2>
+    <div class="grid">
+      <button data-play="strike_launch">Strike launch <small>whoosh</small></button>
+      <button data-play="strike_impact" data-duck="0.3">Strike impact <small>hit on the rival</small></button>
+      <button data-seq="strike">Launch then impact</button>
+    </div>
+
+    <h2>4. Cards flip</h2>
+    <div class="grid">
+      <button data-play="flip_roll">Flip roll <small>0.6 s of tension</small></button>
+      <button data-play="hit" data-duck="0.3">Hit <small>risk lands on you</small></button>
+      <button data-play="blocked" data-duck="0.3">Blocked <small>shield absorbs it</small></button>
+      <button data-play="fizzle">Fizzle <small>risk evaporates</small></button>
+      <button data-seq="flipHit">Roll then hit</button>
+      <button data-seq="flipBlock">Roll then blocked</button>
+      <button data-seq="flipFizzle">Roll then fizzle</button>
+    </div>
+
+    <h2>5. Calls and the ladder</h2>
+    <div class="grid">
+      <button data-play="good_call">Good call</button>
+      <button data-play="bad_call">Bad call</button>
+      <button data-play="ladder_up">Ladder up</button>
+      <button data-play="ladder_down">Ladder down</button>
+    </div>
+
+    <h2>6. Turn flow</h2>
+    <div class="grid">
+      <button data-play="fuse_tick">Fuse tick <small>one a second, last 3 s</small></button>
+      <button data-seq="fuse">Fuse, 3 ticks</button>
+      <button class="storm" data-play="turn_banner" data-duck="0.4">Turn banner <small>rival's turn</small></button>
+      <button class="storm" data-play="murphy_laugh">Murphy laugh</button>
+      <button data-play="boon_reveal">Boon reveal <small>pack opens</small></button>
+      <button class="storm" data-play="finale_start" data-duck="0.2">Finale start <small>thunder and brass</small></button>
+      <button data-play="victory" data-duck="0.2">Victory</button>
+      <button data-play="defeat" data-duck="0.2">Defeat</button>
+      <button data-play="ui_click">UI click</button>
+    </div>
+
+    <h2>7. Music, as the game plays it</h2>
+    <p>The four stems share one tempo and key (D minor, 12.8 s loop) and stack in order. Start a layer count, then fire sounds from the sections above over it.</p>
+    <div class="row" id="layers">
+      <button data-layers="0">Off</button>
+      <button data-layers="1">1 Table base</button>
+      <button data-layers="2">2 + Pulse</button>
+      <button data-layers="3">3 + High tension</button>
+      <button data-layers="4">4 + Finale</button>
+    </div>
+
+    <h2>8. Music, one stem at a time</h2>
+    <p>Switch any stem on or off on its own. This is an audition player: same bus settings, but its own audio path, so sounds fired over it are not ducked by it. Starting it stops the section 7 music, and the other way round.</p>
+    <div class="row" id="stems">
+      <button class="storm" data-stem="stem_drums">Table base</button>
+      <button class="storm" data-stem="stem_bass">Pulse</button>
+      <button class="storm" data-stem="stem_lead">High tension</button>
+      <button class="storm" data-stem="stem_arp">Finale</button>
+      <button id="stemstop">Stop stems</button>
+    </div>
+  </div>
+</main>
+
+<script>
+/*inline:src/gen/audio-data.js*/
+</script>
+<script>
+// shared/audio.js is written for Flag Rush and reads FR_AUDIO. Point it at this game's sounds.
+var FR_AUDIO = LO_AUDIO;
+</script>
+<script>
+/*inline:@shared/audio.js*/
+</script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var A = FRAudio;
+  // Tonal sounds must not be pitch-scattered: a two-note motif detuned 4% is a different motif.
+  var SCATTER = { card_slam: 0.06 };
+  function P(name, o) {
+    o = o || {};
+    if (o.vary === undefined) o.vary = SCATTER[name] || 0;
+    A.play(name, o);
+  }
+  var DUCK = { strike_impact: 0.3, hit: 0.3, blocked: 0.3, finale_start: 0.2, victory: 0.2, defeat: 0.2, turn_banner: 0.4 };
+
+  var musicOn = false;
+  function setLayers(n) {
+    if (n === 0) { A.musicStop(); musicOn = false; }
+    else { stopStems(); if (!musicOn) { A.musicStart(); musicOn = true; } A.setLevel(n); }
+    var bs = document.querySelectorAll("#layers button");
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", +bs[i].dataset.layers === n);
+  }
+
+  var SEQ = {
+    slams: function () { for (var i = 0; i < 3; i++) P("card_slam", { when: i * 0.75, duck: 0.6 }); },
+    strike: function () { P("strike_launch"); P("strike_impact", { when: 0.4, duck: 0.3 }); },
+    flipHit: function () { P("flip_roll"); P("hit", { when: 0.6, duck: 0.3 }); },
+    flipBlock: function () { P("flip_roll"); P("blocked", { when: 0.6, duck: 0.3 }); },
+    flipFizzle: function () { P("flip_roll"); P("fizzle", { when: 0.6 }); },
+    fuse: function () { for (var i = 0; i < 3; i++) P("fuse_tick", { when: i }); },
+    turn: function () {
+      var startedHere = !musicOn;
+      if (startedHere) setLayers(1);
+      P("card_slam", { when: 0.3, duck: 0.6 }); P("card_slam", { when: 1.05, duck: 0.6 }); P("card_slam", { when: 1.8, duck: 0.6 });
+      P("token_place", { when: 3.2 });
+      P("strike_launch", { when: 4.6 }); P("strike_impact", { when: 5.0, duck: 0.3 });
+      P("flip_roll", { when: 6.6 }); P("hit", { when: 7.2, duck: 0.3 });
+      P("flip_roll", { when: 8.6 }); P("blocked", { when: 9.2, duck: 0.3 });
+      P("flip_roll", { when: 10.6 }); P("fizzle", { when: 11.2 });
+      P("good_call", { when: 12.2 });
+      if (startedHere) setTimeout(function () { setLayers(0); }, 15500);
+    }
+  };
+
+  // Stem audition player: its own context, the same bus settings as shared/audio.js.
+  var STEMS = ["stem_drums", "stem_bass", "stem_lead", "stem_arp"], LOOP_SEC = 12.8;
+  var sc = null, sGain = {}, sSrc = [], sOn = {}, sLoading = null;
+  function b64ToBuf(b64) {
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return u8.buffer;
+  }
+  function leadIn(buf) {
+    var d = buf.getChannelData(0), n = Math.min(d.length, 4410);
+    for (var i = 0; i < n; i++) if (Math.abs(d[i]) > 0.004) return i / buf.sampleRate;
+    return 0;
+  }
+  function stemsReady() {
+    if (sLoading) return sLoading;
+    sc = new (window.AudioContext || window.webkitAudioContext)();
+    var comp = sc.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.14;
+    var makeup = sc.createGain(); makeup.gain.value = 1.5;
+    var lim = sc.createDynamicsCompressor();
+    lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
+    var bus = sc.createGain(); bus.gain.value = 0.42;
+    bus.connect(comp); comp.connect(makeup); makeup.connect(lim); lim.connect(sc.destination);
+    var bufs = {};
+    sLoading = Promise.all(STEMS.map(function (n) {
+      return new Promise(function (res) { sc.decodeAudioData(b64ToBuf(LO_AUDIO[n]), function (b) { bufs[n] = b; res(); }, function () { res(); }); });
+    })).then(function () {
+      var lead = bufs.stem_drums ? leadIn(bufs.stem_drums) : 0, t0 = sc.currentTime + 0.1;
+      STEMS.forEach(function (n) {
+        if (!bufs[n]) return;
+        var src = sc.createBufferSource(), g = sc.createGain();
+        src.buffer = bufs[n]; src.loop = true; src.loopStart = lead; src.loopEnd = lead + LOOP_SEC;
+        g.gain.value = 0; src.connect(g); g.connect(bus); src.start(t0, lead);
+        sGain[n] = g; sSrc.push(src);
+      });
+    });
+    return sLoading;
+  }
+  function paintStems() {
+    var bs = document.querySelectorAll("#stems button[data-stem]");
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", !!sOn[bs[i].dataset.stem]);
+  }
+  function stopStems() {
+    sOn = {}; paintStems();
+    sSrc.forEach(function (s) { try { s.stop(); } catch (e) {} });
+    sSrc = []; sGain = {};
+    if (sc) { try { sc.close(); } catch (e) {} }
+    sc = null; sLoading = null;
+  }
+  function toggleStem(n) {
+    if (musicOn) setLayers(0);
+    stemsReady().then(function () {
+      if (sc.state === "suspended") sc.resume();
+      sOn[n] = !sOn[n];
+      var g = sGain[n].gain, t = sc.currentTime;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(sOn[n] ? 1 : 0, t + 0.25);
+      paintStems();
+    });
+  }
+
+  $("start").addEventListener("click", function () {
+    $("status").textContent = "Loading...";
+    A.init().then(function (ok) {
+      $("status").textContent = ok ? A.names().length + " sounds loaded" : "This browser blocked audio";
+      $("board").hidden = !ok; $("start").hidden = ok;
+      if (ok) P("ui_click");
+    });
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.play) P(b.dataset.play, DUCK[b.dataset.play] ? { duck: DUCK[b.dataset.play] } : undefined);
+    else if (b.dataset.seq) SEQ[b.dataset.seq]();
+    else if (b.dataset.layers !== undefined) setLayers(+b.dataset.layers);
+    else if (b.dataset.stem) toggleStem(b.dataset.stem);
+    else if (b.id === "stemstop") stopStems();
+  });
+})();
+</script>
+</body>
+</html>

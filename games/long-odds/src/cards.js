@@ -1,0 +1,42 @@
+// Long Odds card bank. A card here is a title and the painting it uses. The odds and the impact are
+// drawn by the dealer in rules.js for the current strike value, so any title can carry any odds.
+// "art" names one of the 12 risk paintings.
+var LO_CARDS = [
+  { art: "late-delivery", title: "Courier runs late with the originals" },
+  { art: "late-delivery", title: "Signed copies stuck in transit" },
+  { art: "late-delivery", title: "Hard copies miss the cutoff" },
+  { art: "signoff", title: "Sign-off slips past the deadline" },
+  { art: "signoff", title: "Approver is out when it is due" },
+  { art: "signoff", title: "Final review sits unopened" },
+  { art: "outage", title: "Shared drive locks during upload" },
+  { art: "outage", title: "System goes down on filing day" },
+  { art: "outage", title: "Login expires mid-submission" },
+  { art: "key-person", title: "Key reviewer calls in sick" },
+  { art: "key-person", title: "Only expert is on leave" },
+  { art: "key-person", title: "Team lead pulled to another job" },
+  { art: "scope", title: "Scope grows after kickoff" },
+  { art: "scope", title: "New entity added mid-week" },
+  { art: "scope", title: "Extra schedule requested late" },
+  { art: "data", title: "Source data arrives incomplete" },
+  { art: "data", title: "Two reports do not reconcile" },
+  { art: "data", title: "Figures change after cutoff" },
+  { art: "travel", title: "Flight to the site visit canceled" },
+  { art: "travel", title: "Site access not cleared in time" },
+  { art: "travel", title: "Storm closes the office" },
+  { art: "rework", title: "Review comes back with rework" },
+  { art: "rework", title: "Template changes after drafting" },
+  { art: "rework", title: "Formula error found late" },
+  { art: "handoff", title: "Handoff notes are missing" },
+  { art: "handoff", title: "Prior-year file cannot be found" },
+  { art: "handoff", title: "New joiner gets no walkthrough" },
+  { art: "deadline", title: "Deadline moves up two days" },
+  { art: "deadline", title: "Two due dates land together" },
+  { art: "deadline", title: "Extension request is declined" },
+  { art: "version", title: "Wrong version goes out" },
+  { art: "version", title: "Edits made in an old draft" },
+  { art: "version", title: "Attachment left off the email" },
+  { art: "meeting", title: "Key meeting gets double-booked" },
+  { art: "meeting", title: "Decision maker skips the call" },
+  { art: "meeting", title: "Questions go unanswered all week" }
+];
+if (typeof module !== "undefined") module.exports = { LO_CARDS: LO_CARDS };

@@ -15,6 +15,7 @@ for (const game of games) {
   if (task === "build") {
     if (cfg.audio) node("scripts/build-audio.mjs", game);
     if (cfg.art) node("scripts/build-art.mjs", game);
+    for (const script of cfg.prebuild || []) node(join("games", game, script));
     for (const [tpl, out] of cfg.pages) node("scripts/build.mjs", game, tpl, out);
   } else if (task === "check") {
     for (const script of cfg.checks || []) node(join("games", game, script));
