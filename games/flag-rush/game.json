@@ -1,0 +1,10 @@
+{
+  "title": "Flag Rush",
+  "audio": { "files": ["kit.cx.js", "music.cx.js"], "var": "FR_AUDIO" },
+  "art": { "file": "sprites.px.js", "sheet": "flagrush", "var": "FR_ART" },
+  "pages": [
+    ["src/game.tpl.html", "dist/flag-rush.html"],
+    ["src/soundboard.tpl.html", "dist/soundboard.html"]
+  ],
+  "checks": ["scripts/validate.mjs", "scripts/simulate.mjs"]
+}

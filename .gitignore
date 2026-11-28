@@ -1,5 +1,5 @@
 node_modules/
 tools/
-audio/out/
-art/out/
+games/*/audio/out/
+games/*/art/out/
 docs/
