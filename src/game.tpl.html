@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:">
+<title>Flag Rush</title>
+<style>
+/*inline:src/game.css*/
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="app" hidden>
+  <header id="hud">
+    <div class="brand"><img id="logo" alt="" hidden><span id="title"></span></div>
+    <div class="pills">
+      <div class="pill" id="p-time"><small>Time</small><b id="h-time">1:00</b></div>
+      <div class="pill" id="p-score"><small>Score</small><b id="h-score">0</b></div>
+    </div>
+    <div class="tools">
+      <button type="button" class="tool" id="b-pause" aria-label="Pause">II</button>
+      <button type="button" class="tool" id="b-mute" aria-label="Sound on" aria-pressed="false">SND</button>
+    </div>
+  </header>
+
+  <div id="stagewrap">
+    <div id="stage">
+      <canvas id="cv" width="192" height="192" aria-label="Arena"></canvas>
+      <div id="flash" aria-hidden="true"></div>
+      <div id="pops" aria-hidden="true"></div>
+      <div id="chain" aria-hidden="true"></div>
+      <div id="bosshp" hidden><span>Boss</span><i><b id="bosshp-fill"></b></i></div>
+      <div id="card" hidden role="group" aria-label="Record to check">
+        <div class="c-head"><span id="c-num"></span><span class="c-lock"><i id="c-lockbar"></i></span></div>
+        <h2 id="c-pat"></h2>
+        <p class="c-tell" id="c-tell"></p>
+        <p class="c-ctx" id="c-ctx"></p>
+        <table id="c-rows"></table>
+        <p class="c-why" id="c-why" hidden></p>
+        <div class="c-btns">
+          <button type="button" id="b-flag" disabled><span class="k">&larr;</span><b id="l-flag"></b></button>
+          <button type="button" id="b-clear" disabled><b id="l-clear"></b><span class="k">&rarr;</span></button>
+        </div>
+      </div>
+      <div id="word" aria-hidden="true"></div>
+      <div id="banner" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <footer id="foot">
+    <ol id="ladder" aria-label="Weapon level"><li><b>1</b><span>Pulse</span></li><li><b>2</b><span>Double</span></li><li><b>3</b><span>Beam</span></li><li><b>4</b><span>Cross</span></li><li><b>5</b><span>Overdrive</span></li></ol>
+    <p id="next"></p>
+  </footer>
+</div>
+
+<section id="landing">
+  <div class="l-wrap">
+    <p class="kicker">60-second game</p>
+    <h1 id="l-title"></h1>
+    <p class="lede">Blast the noise. Catch the red flags. Power up your scanner.</p>
+    <ol class="how">
+      <li><b>1</b><span>Noise rushes in from four sides. Hit an arrow key, or tap that side, to blast it.</span></li>
+      <li><b>2</b><span>After each wave a record drops in. Left to flag it, right to clear it.</span></li>
+      <li><b>3</b><span>Right calls power up your weapon. Wrong calls power it down. You will want it for the boss.</span></li>
+    </ol>
+    <label class="warn"><input type="checkbox" id="lite"><span><b>Heads up: flashing lights and screen shake.</b> Tick this box for reduced effects.</span></label>
+    <button type="button" class="cta" id="b-start">Start scanning</button>
+    <p class="keys"><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to fire. <kbd>P</kbd> pauses. <kbd>M</kbd> mutes.</p>
+  </div>
+</section>
+
+<section id="pause" hidden>
+  <div class="l-wrap"><h1>Paused</h1><p class="lede">Nothing is lost. The clock is stopped.</p><button type="button" class="cta" id="b-resume">Resume</button></div>
+</section>
+
+<section id="end" hidden>
+  <div class="l-wrap">
+    <p class="kicker" id="e-best" hidden>New best this session</p>
+    <p class="rank" id="e-rank"></p>
+    <p class="capline" id="e-cap" hidden></p>
+    <p class="final" id="e-score">0</p>
+    <ul class="stats">
+      <li><b id="e-calls">0/8</b><span>Records right</span></li>
+      <li><b id="e-chain">0</b><span>Best chain</span></li>
+      <li><b id="e-lvl">1</b><span>Final weapon</span></li>
+      <li><b id="e-boss">-</b><span>Boss</span></li>
+    </ul>
+    <div class="missed" id="e-missed" hidden><h3>Worth a second look</h3><ul id="e-list"></ul></div>
+    <button type="button" class="cta" id="b-again">Play again</button>
+  </div>
+</section>
+
+<script>
+/*inline:src/theme.js*/
+</script>
+<script>
+/*inline:src/gen/art-data.js*/
+/*inline:src/gen/audio-data.js*/
+</script>
+<script>
+/*inline:src/cards.js*/
+/*inline:src/rules.js*/
+/*inline:src/audio.js*/
+</script>
+<script>
+/*inline:src/ui.js*/
+</script>
+</body>
+</html>

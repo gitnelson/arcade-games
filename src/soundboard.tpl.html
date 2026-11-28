@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:">
+<title>Flag Rush soundboard</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 24px 16px 60px; background: #1c0a17; color: #fff; font: 16px/1.45 "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; }
+h1 { margin: 0 0 4px; font-size: 28px; }
+h2 { margin: 30px 0 4px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: #FFAA72; }
+p { margin: 4px 0 12px; color: #d6bfca; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+button { font: inherit; font-weight: 700; color: #fff; cursor: pointer; padding: 14px 12px; border-radius: 10px; border: 2px solid #FE7C39; background: rgba(253,81,8,.18); text-align: left; }
+button small { display: block; font-weight: 400; font-size: 12px; color: #e8d3dc; }
+button:hover { background: rgba(253,81,8,.35); }
+button:active { transform: translateY(2px); background: #FD5108; }
+button.old { border-color: #7D848F; background: rgba(255,255,255,.07); }
+button.big { background: #FD5108; text-align: center; font-size: 18px; padding: 16px 28px; }
+#start { margin: 18px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0; }
+input[type=range] { width: 240px; accent-color: #FD5108; }
+#lvl { font-size: 22px; font-weight: 800; min-width: 5.5em; }
+#status { color: #FFAA72; font-weight: 700; }
+kbd { padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); font: 600 12px/1.5 inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Flag Rush soundboard</h1>
+  <p>Turn your volume to where you normally keep it, then press the button. Try laptop speakers as well as headphones, since stakeholders will hear it on laptop speakers.</p>
+  <button class="big" id="start">Turn sound on</button> <span id="status"></span>
+
+  <div id="board" hidden>
+    <h2>1. Old against new</h2>
+    <p>The gray buttons are the AI Pattern Hunter sounds exactly as they play in that game. The orange ones are the new equivalents.</p>
+    <div class="grid">
+      <button class="old" data-old="ok">Old: correct</button>
+      <button data-play="kill">New: kill</button>
+      <button class="old" data-old="bad">Old: wrong</button>
+      <button data-play="flag_wrong">New: wrong answer</button>
+      <button class="old" data-old="up">Old: combo up</button>
+      <button data-play="level_up">New: level up</button>
+      <button class="old" data-old="end">Old: end</button>
+      <button data-play="end">New: end</button>
+    </div>
+
+    <h2>2. Shooting</h2>
+    <p>Single hits, then bursts the way they will actually be heard.</p>
+    <div class="grid">
+      <button data-play="shot">Shot <small>levels 1 and 2</small></button>
+      <button data-play="beam">Beam <small>levels 3 and 4</small></button>
+      <button data-play="overdrive">Overdrive <small>level 5</small></button>
+      <button data-play="kill">Kill</button>
+      <button data-play="kill_big">Big kill</button>
+      <button data-play="breach">Breach <small>enemy reached you</small></button>
+      <button data-play="jam">Jam <small>fired at nothing</small></button>
+      <button data-seq="rapid">Rapid fire <small>12 shots and kills</small></button>
+      <button data-seq="chain">Kill chain <small>pitch climbs with the chain</small></button>
+      <button data-seq="beamrun">Beam run <small>6 beams, big kills</small></button>
+    </div>
+
+    <h2>3. Card boss and weapon ladder</h2>
+    <div class="grid">
+      <button data-play="boss_arrive" data-duck="0.3">Boss arrives</button>
+      <button data-play="flag_right" data-duck="0.3">Right answer</button>
+      <button data-play="flag_wrong" data-duck="0.3">Wrong answer</button>
+      <button data-play="level_up">Level up</button>
+      <button data-play="level_down">Level down</button>
+      <button data-seq="right">Full moment: right <small>arrive, answer, level up</small></button>
+      <button data-seq="wrong">Full moment: wrong <small>arrive, answer, level down</small></button>
+    </div>
+
+    <h2>4. Flow</h2>
+    <div class="grid">
+      <button data-play="start">Start</button>
+      <button data-play="wave_clear">Wave clear</button>
+      <button data-play="warn">Time warning</button>
+      <button data-play="tick">UI tick</button>
+      <button data-play="end" data-duck="0.2">Time up</button>
+    </div>
+
+    <h2>5. Music</h2>
+    <p>The loop gains a layer at each weapon level. Start it, then move the slider, then fire sounds over it from the sections above.</p>
+    <div class="row">
+      <button id="music">Start music</button>
+      <input type="range" id="level" min="1" max="5" step="1" value="2" aria-label="Weapon level">
+      <span id="lvl">Level 2</span>
+      <button id="slow">Slow motion: off</button>
+    </div>
+    <div class="grid">
+      <button data-seq="demo">20-second demo <small>music plus a scripted run from level 2 to 5</small></button>
+    </div>
+    <p>Keys: <kbd>1</kbd> shot, <kbd>2</kbd> beam, <kbd>3</kbd> overdrive, <kbd>4</kbd> kill, <kbd>5</kbd> big kill, <kbd>6</kbd> breach.</p>
+  </div>
+</main>
+
+<script>
+/*inline:src/gen/audio-data.js*/
+</script>
+<script>
+/*inline:src/audio.js*/
+</script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  // The AI Pattern Hunter sounds, copied unchanged: one oscillator each, straight to the output.
+  var oc = null;
+  function tone(f, d, type, vol, when, slide) {
+    try {
+      oc = oc || new (window.AudioContext || window.webkitAudioContext)();
+      var t0 = oc.currentTime + (when || 0), o = oc.createOscillator(), g = oc.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t0);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      o.connect(g); g.connect(oc.destination); o.start(t0); o.stop(t0 + d + 0.02);
+    } catch (e) {}
+  }
+  var OLD = {
+    ok: function () { tone(720, 0.09, "triangle", 0.1); tone(1070, 0.14, "triangle", 0.1, 0.07); },
+    bad: function () { tone(160, 0.35, "sawtooth", 0.1, 0, 70); },
+    up: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.16, "square", 0.06, i * 0.07); }); },
+    end: function () { [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.09, i * 0.11); }); }
+  };
+
+  var P = FRAudio.play;
+  function setLevel(n) { $("level").value = n; $("lvl").textContent = "Level " + n; FRAudio.setLevel(n); }
+  var SEQ = {
+    rapid: function () { for (var i = 0; i < 12; i++) { P("shot", { when: i * 0.09 }); P("kill", { when: i * 0.09 + 0.04 }); } },
+    chain: function () { for (var i = 0; i < 14; i++) { P("shot", { when: i * 0.11 }); P("kill", { when: i * 0.11 + 0.04, rate: 1 + i * 0.045, vary: 0 }); } },
+    beamrun: function () { for (var i = 0; i < 6; i++) { P("beam", { when: i * 0.28 }); P("kill_big", { when: i * 0.28 + 0.08, vol: 0.8 }); } },
+    right: function () { P("boss_arrive", { duck: 0.3 }); P("flag_right", { when: 1.6, duck: 0.3 }); P("level_up", { when: 2.3 }); },
+    wrong: function () { P("boss_arrive", { duck: 0.3 }); P("flag_wrong", { when: 1.6, duck: 0.3 }); P("level_down", { when: 2.2 }); },
+    demo: function () {
+      FRAudio.musicStart(); $("music").textContent = "Stop music"; setLevel(2); P("start");
+      var t = 1.2, lv = 2;
+      function wave(len, shot, big) {
+        for (var i = 0; i * 0.13 < len; i++) { P(shot, { when: t + i * 0.13 }); P(big && i % 3 === 0 ? "kill_big" : "kill", { when: t + i * 0.13 + 0.05, rate: 1 + Math.min(i, 12) * 0.03 }); }
+        t += len;
+      }
+      function boss() {
+        var at = t; setTimeout(function () { FRAudio.slowmo(true); }, at * 1000);
+        P("boss_arrive", { when: at, duck: 0.3 }); P("flag_right", { when: at + 1.3, duck: 0.3 }); P("level_up", { when: at + 1.9 });
+        setTimeout(function () { FRAudio.slowmo(false); setLevel(++lv); }, (at + 1.9) * 1000);
+        t += 2.6;
+      }
+      wave(2.6, "shot"); boss(); wave(2.6, "beam", true); boss(); wave(2.6, "beam", true); boss(); wave(3.2, "overdrive", true);
+      P("end", { when: t + 0.2, duck: 0.2 });
+    }
+  };
+
+  $("start").addEventListener("click", function () {
+    $("status").textContent = "Loading...";
+    FRAudio.init().then(function (ok) {
+      $("status").textContent = ok ? FRAudio.names().length + " sounds loaded" : "This browser blocked audio";
+      $("board").hidden = !ok; $("start").hidden = ok;
+      if (ok) P("start");
+    });
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.play) P(b.dataset.play, b.dataset.duck ? { duck: +b.dataset.duck } : undefined);
+    else if (b.dataset.seq) SEQ[b.dataset.seq]();
+    else if (b.dataset.old) OLD[b.dataset.old]();
+  });
+  var playing = false, slow = false;
+  $("music").addEventListener("click", function () {
+    playing = $("music").textContent === "Start music";
+    if (playing) { FRAudio.musicStart(); FRAudio.setLevel(+$("level").value); } else FRAudio.musicStop();
+    $("music").textContent = playing ? "Stop music" : "Start music";
+  });
+  $("level").addEventListener("input", function () { setLevel(+this.value); });
+  $("slow").addEventListener("click", function () { slow = !slow; FRAudio.slowmo(slow); this.textContent = "Slow motion: " + (slow ? "on" : "off"); });
+  var KEYS = { "1": "shot", "2": "beam", "3": "overdrive", "4": "kill", "5": "kill_big", "6": "breach" };
+  document.addEventListener("keydown", function (e) { if (KEYS[e.key] && !e.repeat) P(KEYS[e.key]); });
+})();
+</script>
+</body>
+</html>

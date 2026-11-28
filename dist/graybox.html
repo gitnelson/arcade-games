@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flag Rush gray-box</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #15131a; color: #fff; font: 16px/1.35 "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+#hud { position: fixed; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; font-weight: 800; font-size: 18px; pointer-events: none; }
+#card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, 92vw); padding: 16px 18px; border-radius: 10px; background: #f4efe9; color: #1b1217; border: 4px solid #FD5108; box-shadow: 0 0 60px rgba(253,81,8,.6); }
+#card h2 { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #a8380a; }
+#card .tell { margin: 2px 0 10px; font-size: 20px; font-weight: 800; }
+#card .ctx { margin: 0 0 8px; padding: 6px 10px; background: #e2d8d0; border-left: 5px solid #6b5a60; font-weight: 700; }
+#card table { width: 100%; border-collapse: collapse; font-size: 18px; }
+#card td { padding: 5px 4px; border-bottom: 1px solid #d9cdc4; }
+#card td:first-child { color: #6b5a60; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; width: 34%; }
+#card td:last-child { font-weight: 700; }
+#card .why { margin: 10px 0 0; padding: 8px 10px; background: #fbe3df; border-left: 5px solid #c52a1a; color: #7a1a10; font-weight: 700; }
+#card .btns { display: flex; gap: 12px; margin-top: 14px; }
+#card button { flex: 1; padding: 14px 8px; font: inherit; font-size: 18px; font-weight: 800; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+#card button:disabled { opacity: .35; }
+#bflag { background: #FD5108; } #bclear { background: #5b626b; }
+#over { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(10,8,14,.88); padding: 20px; }
+#over h1 { margin: 0 0 6px; font-size: 40px; } #over p { margin: 6px 0; color: #cfc6d6; max-width: 34em; }
+#over button { margin-top: 16px; padding: 14px 36px; font: inherit; font-size: 20px; font-weight: 800; color: #fff; background: #FD5108; border: 0; border-radius: 999px; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><span id="h-time">1:00</span><span id="h-wave"></span><span id="h-lvl"></span><span id="h-score">0</span></div>
+<div id="card" hidden>
+  <h2 id="c-pat"></h2><p class="tell" id="c-tell"></p><p class="ctx" id="c-ctx"></p>
+  <table id="c-rows"></table><p class="why" id="c-why" hidden></p>
+  <div class="btns"><button id="bflag" disabled>&larr; Flag it</button><button id="bclear" disabled>Clear it &rarr;</button></div>
+</div>
+<div id="over">
+  <div>
+    <h1 id="o-title">Flag Rush gray-box</h1>
+    <p id="o-text">Plain shapes, no sound. This only tests whether the card moment feels like part of the shooter.</p>
+    <p>Noise rushes in from four sides. Press an arrow key (or W A S D, or tap that side) to blast that lane. Firing at an empty lane jams you briefly.</p>
+    <p>After each wave a record appears in slow motion. Left to flag it, right to clear it. Right answers raise your weapon, wrong answers lower it.</p>
+    <button id="go">Start</button>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("cv"), cx = cv.getContext("2d"), W = 0, H = 0, CX = 0, CY = 0, R = 0, dpr = 1;
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; CX = W / 2; CY = H / 2; R = Math.min(W, H) * 0.46; }
+  addEventListener("resize", size); size();
+
+  // Placeholder cards. The real bank (4 patterns x 24) comes in the content step.
+  var PATS = {
+    limit: { name: "Just under the limit", tell: "The amount sits barely below the approval limit." },
+    dup: { name: "Duplicate entry", tell: "Same vendor, same amount, same invoice as an earlier entry." }
+  };
+  var CARDS = [
+    { p: "limit", ctx: "Approval limit: $5,000", rows: [["Vendor", "Harlow Supply"], ["Amount", "$4,990.00"], ["Approver", "None needed"]], a: true, why: "$4,990 is $10 under the $5,000 limit." },
+    { p: "limit", ctx: "Approval limit: $5,000", rows: [["Vendor", "Harlow Supply"], ["Amount", "$3,120.00"], ["Approver", "None needed"]], a: false, why: "$3,120 is well below the limit, not hugging it." },
+    { p: "limit", ctx: "Approval limit: $10,000", rows: [["Vendor", "Pine Street Print"], ["Amount", "$9,975.00"], ["Approver", "None needed"]], a: true, why: "$9,975 is $25 under the $10,000 limit." },
+    { p: "limit", ctx: "Approval limit: $10,000", rows: [["Vendor", "Pine Street Print"], ["Amount", "$10,450.00"], ["Approver", "Finance lead"]], a: false, why: "It is over the limit and was approved." },
+    { p: "dup", ctx: "Earlier: Corvid Freight, INV-2217, $1,840.00", rows: [["Vendor", "Corvid Freight"], ["Invoice", "INV-2217"], ["Amount", "$1,840.00"]], a: true, why: "Vendor, invoice number and amount all repeat." },
+    { p: "dup", ctx: "Earlier: Corvid Freight, INV-2217, $1,840.00", rows: [["Vendor", "Corvid Freight"], ["Invoice", "INV-2302"], ["Amount", "$1,840.00"]], a: false, why: "Different invoice number: a new monthly bill." },
+    { p: "dup", ctx: "Earlier: Marlow Catering, INV-0914, $612.50", rows: [["Vendor", "Marlow Catering"], ["Invoice", "INV-0914"], ["Amount", "$612.50"]], a: true, why: "Vendor, invoice number and amount all repeat." },
+    { p: "dup", ctx: "Earlier: Marlow Catering, INV-0914, $612.50", rows: [["Vendor", "Marlow Events"], ["Invoice", "INV-0914"], ["Amount", "$126.50"]], a: false, why: "Different vendor and a different amount." }
+  ];
+
+  var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];           // up, right, down, left
+  var WAVES = 8, WAVE_SEC = 7.5, LOCK = 0.7, JAM = 0.33;
+  var S = null, parts = [], flash = 0, flashCol = "#fff", shake = 0, prev = 0, held = {};
+
+  function reset() {
+    var deck = CARDS.slice().sort(function () { return Math.random() - 0.5; });
+    S = { state: "wave", t: 60, wave: 0, waveT: 0, spawnT: 0.4, en: [], lvl: 2, score: 0, chain: 0, jam: 0, beams: [], deck: deck, card: null, lockT: 0, right: 0, ts: 1, whyT: 0 };
+  }
+  function spawn(n) {
+    for (var i = 0; i < (n || 1); i++) S.en.push({ d: Math.floor(Math.random() * 4), r: R * (1 + Math.random() * 0.15), v: R * (0.26 + S.wave * 0.018 + Math.random() * 0.08) });
+  }
+  function boom(x, y, n, col) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, v = 60 + Math.random() * 260; parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0, m: 0.3 + Math.random() * 0.4, c: col, s: 3 + Math.random() * 6 }); } }
+  function pos(e) { return [CX + DIRS[e.d][0] * e.r, CY + DIRS[e.d][1] * e.r]; }
+  function killEnemy(e) { var p = pos(e); boom(p[0], p[1], 12, "#FD5108"); S.chain++; S.score += 10 * S.lvl; e.dead = true; }
+
+  function fire(d) {
+    if (S.state !== "wave" || S.jam > 0) return;
+    var lanes = S.lvl >= 5 ? [0, 1, 2, 3] : S.lvl === 4 ? [d, (d + 2) % 4] : [d], any = false;
+    lanes.forEach(function (ln) {
+      var inLane = S.en.filter(function (e) { return e.d === ln && !e.dead; }).sort(function (a, b) { return a.r - b.r; });
+      var take = S.lvl >= 3 ? inLane.length : Math.min(inLane.length, S.lvl);
+      for (var i = 0; i < take; i++) killEnemy(inLane[i]);
+      if (take) any = true;
+      S.beams.push({ d: ln, l: 0, w: S.lvl >= 3 ? 18 + S.lvl * 6 : 5 + S.lvl * 3 });
+    });
+    if (!any) { S.jam = JAM; S.chain = 0; S.beams = S.beams.filter(function (b) { return b.l > 0; }); }
+    else { shake = Math.min(10, 2 + S.lvl * 1.5); if (S.lvl >= 3) { flash = 0.12; flashCol = "#fff"; } }
+    S.en = S.en.filter(function (e) { return !e.dead; });
+  }
+
+  function showCard() {
+    var c = S.deck[S.wave % S.deck.length]; S.card = c; S.state = "boss"; S.lockT = LOCK; S.whyT = 0;
+    $("c-pat").textContent = "Pattern: " + PATS[c.p].name; $("c-tell").textContent = PATS[c.p].tell; $("c-ctx").textContent = c.ctx;
+    var tb = $("c-rows"); tb.textContent = "";
+    c.rows.forEach(function (r) { var tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td"); a.textContent = r[0]; b.textContent = r[1]; tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr); });
+    $("c-why").hidden = true; $("bflag").disabled = $("bclear").disabled = true; $("card").hidden = false;
+  }
+  function answer(flag) {
+    if (S.state !== "boss" || S.lockT > 0 || S.whyT > 0) return;
+    var c = S.card, ok = flag === c.a;
+    $("bflag").disabled = $("bclear").disabled = true;
+    if (ok) {
+      S.right++; S.score += 100 * S.lvl; S.lvl = Math.min(5, S.lvl + 1);
+      S.en.forEach(function (e) { var p = pos(e); boom(p[0], p[1], 14, "#FFAA72"); }); S.en = [];
+      boom(CX, CY, 90, "#FD5108"); flash = 0.3; flashCol = "#FFD9B0"; shake = 16; nextWave();
+    } else {
+      S.lvl = Math.max(1, S.lvl - 1); S.chain = 0; flash = 0.25; flashCol = "#ff3b2e"; shake = 12;
+      var w = $("c-why"); w.textContent = (c.a ? "This was a flag. " : "This was clean. ") + c.why; w.hidden = false; S.whyT = 2.2;
+    }
+  }
+  function nextWave() {
+    $("card").hidden = true; S.card = null; S.wave++; S.waveT = 0; S.spawnT = 0.3;
+    if (S.wave >= WAVES || S.t <= 0) return end();
+    S.state = "wave";
+  }
+  function end() {
+    S.state = "end"; $("card").hidden = true;
+    $("o-title").textContent = "Score " + S.score; $("o-text").textContent = S.right + " of " + WAVES + " records called right. Final weapon level " + S.lvl + ".";
+    $("go").textContent = "Play again"; $("over").hidden = false;
+  }
+
+  function step(dt) {
+    if (S.state === "wave") {
+      S.t -= dt; S.waveT += dt; S.jam = Math.max(0, S.jam - dt);
+      S.spawnT -= dt;
+      if (S.spawnT <= 0 && S.waveT < WAVE_SEC - 0.8) { spawn(1 + (Math.random() < 0.2 + S.wave * 0.05 ? 1 : 0)); S.spawnT = Math.max(0.16, 0.55 - S.wave * 0.04) * (0.7 + Math.random() * 0.6); }
+      if (S.waveT >= WAVE_SEC) showCard();
+    } else if (S.state === "boss") {
+      if (S.lockT > 0) { S.lockT -= dt; if (S.lockT <= 0) $("bflag").disabled = $("bclear").disabled = false; }
+      if (S.whyT > 0) { S.whyT -= dt; if (S.whyT <= 0) { spawn(6); nextWave(); } }
+    }
+    var ts = S.state === "wave" ? 1 : 0.04;                 // slow motion while a card is up
+    S.en.forEach(function (e) {
+      e.r -= e.v * dt * ts;
+      if (e.r < R * 0.09) { e.dead = true; S.score = Math.max(0, S.score - 50); S.chain = 0; flash = 0.18; flashCol = "#ff3b2e"; shake = 12; boom(CX, CY, 20, "#ff3b2e"); }
+    });
+    S.en = S.en.filter(function (e) { return !e.dead; });
+    S.beams.forEach(function (b) { b.l += dt; }); S.beams = S.beams.filter(function (b) { return b.l < 0.14; });
+  }
+
+  function draw(dt) {
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.fillStyle = "#15131a"; cx.fillRect(0, 0, W, H);
+    cx.save();
+    if (shake > 0.3) { cx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= Math.pow(0.001, dt); }
+    cx.strokeStyle = "#3a3542"; cx.lineWidth = 2; cx.strokeRect(CX - R, CY - R, R * 2, R * 2);
+    cx.strokeStyle = "#26222d"; DIRS.forEach(function (d) { cx.beginPath(); cx.moveTo(CX, CY); cx.lineTo(CX + d[0] * R, CY + d[1] * R); cx.stroke(); });
+    if (S) {
+      S.beams.forEach(function (b) { var d = DIRS[b.d]; cx.globalAlpha = 1 - b.l / 0.14; cx.strokeStyle = S.lvl >= 5 ? "#FFD34E" : "#FFAA72"; cx.lineWidth = b.w; cx.beginPath(); cx.moveTo(CX, CY); cx.lineTo(CX + d[0] * R, CY + d[1] * R); cx.stroke(); cx.globalAlpha = 1; });
+      var es = Math.max(14, R * 0.07);
+      S.en.forEach(function (e) { var p = pos(e); cx.fillStyle = "#9a93a6"; cx.fillRect(p[0] - es / 2, p[1] - es / 2, es, es); });
+      var ts = Math.max(22, R * 0.11);
+      cx.fillStyle = S.jam > 0 ? "#5b626b" : S.lvl >= 5 ? "#FFD34E" : "#FD5108"; cx.fillRect(CX - ts / 2, CY - ts / 2, ts, ts);
+    }
+    for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.l += dt; if (p.l > p.m) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = 1 - p.l / p.m; cx.fillStyle = p.c; cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+    cx.globalAlpha = 1; cx.restore();
+    if (flash > 0) { cx.globalAlpha = Math.min(0.6, flash * 3); cx.fillStyle = flashCol; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; flash -= dt; }
+    if (S) {
+      var s = Math.max(0, Math.ceil(S.t));
+      $("h-time").textContent = Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+      $("h-wave").textContent = "Wave " + Math.min(WAVES, S.wave + 1) + "/" + WAVES;
+      $("h-lvl").textContent = "Weapon " + S.lvl + "/5" + (S.jam > 0 ? " JAM" : ""); $("h-score").textContent = S.score;
+    }
+  }
+  function frame(t) { var dt = Math.min(0.05, (t - prev) / 1000 || 0); prev = t; if (S && S.state !== "end") step(dt); draw(dt); requestAnimationFrame(frame); }
+
+  var KEY = { ArrowUp: 0, w: 0, W: 0, ArrowRight: 1, d: 1, D: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 3, a: 3, A: 3 };
+  document.addEventListener("keydown", function (e) {
+    var d = KEY[e.key]; if (d === undefined || !S) return; e.preventDefault();
+    if (e.repeat || held[d]) return;                        // a key held over from the wave cannot answer the card
+    held[d] = true;
+    if (S.state === "wave") fire(d); else if (S.state === "boss") { if (d === 3) answer(true); else if (d === 1) answer(false); }
+  });
+  document.addEventListener("keyup", function (e) { var d = KEY[e.key]; if (d !== undefined) held[d] = false; });
+  cv.addEventListener("pointerdown", function (e) {
+    if (!S || S.state !== "wave") return;
+    var dx = e.clientX - CX, dy = e.clientY - CY; fire(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+  });
+  $("bflag").addEventListener("click", function () { answer(true); });
+  $("bclear").addEventListener("click", function () { answer(false); });
+  $("go").addEventListener("click", function () { $("over").hidden = true; reset(); });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

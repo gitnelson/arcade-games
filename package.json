@@ -1,0 +1,14 @@
+{
+  "name": "flag-rush",
+  "private": true,
+  "description": "Flag Rush: a single-file arcade game. Build tools only; nothing here ships except dist/.",
+  "scripts": {
+    "setup": "node scripts/setup-tools.mjs",
+    "build:audio": "node scripts/build-audio.mjs",
+    "build:art": "node scripts/build-art.mjs",
+    "build:game": "node scripts/build.mjs src/game.tpl.html dist/flag-rush.html",
+    "build:soundboard": "node scripts/build.mjs src/soundboard.tpl.html dist/soundboard.html",
+    "build": "npm run build:audio && npm run build:art && npm run build:game && npm run build:soundboard",
+    "check": "node scripts/validate.mjs && node scripts/simulate.mjs"
+  }
+}
