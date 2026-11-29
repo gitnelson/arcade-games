@@ -108,7 +108,7 @@ var FR_AUDIO = {"beam":"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAA
 // Everything is wrapped so a blocked or missing AudioContext leaves the game silent, never broken.
 var FRAudio = (function () {
   "use strict";
-  var ctx = null, ready = false, muted = false, buffers = {}, variants = {};
+  var ctx = null, ready = false, muted = false, vol = 1, buffers = {}, variants = {};
   var master, sfxBus, musicBus, duck, stems = [], stemGains = [], musicOn = false, level = 2, loopOffset = 0;
   var STEMS = ["stem_drums", "stem_bass", "stem_lead", "stem_arp"];
   var LOOP_SEC = 12.8;
@@ -143,7 +143,7 @@ var FRAudio = (function () {
       var makeup = ctx.createGain(); makeup.gain.value = 1.5;
       var lim = ctx.createDynamicsCompressor();
       lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
-      master = ctx.createGain(); master.gain.value = muted ? 0 : 1;
+      master = ctx.createGain(); master.gain.value = muted ? 0 : vol;
       sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9;
       musicBus = ctx.createGain(); musicBus.gain.value = 0.42;
       duck = ctx.createGain(); duck.gain.value = 1;
@@ -226,11 +226,12 @@ var FRAudio = (function () {
       musicBus.gain.linearRampToValueAtTime(on ? 0.2 : 0.42, t + 0.3);
     } catch (e) {}
   }
-  function setMuted(m) { muted = !!m; if (master) master.gain.value = muted ? 0 : 1; }
+  function setMuted(m) { muted = !!m; if (master) master.gain.value = muted ? 0 : vol; }
+  function setVolume(v) { vol = isFinite(v) ? Math.max(0, Math.min(1, +v)) : 1; if (master) master.gain.value = muted ? 0 : vol; }
   function pause(on) { try { if (ctx) { if (on) ctx.suspend(); else ctx.resume(); } } catch (e) {} }
 
   return { init: init, play: play, musicStart: musicStart, musicStop: musicStop, setLevel: setLevel, slowmo: slowmo,
-    setMuted: setMuted, pause: pause, isMuted: function () { return muted; }, isReady: function () { return ready; }, names: function () { return Object.keys(buffers); } };
+    setMuted: setMuted, setVolume: setVolume, pause: pause, isMuted: function () { return muted; }, isReady: function () { return ready; }, names: function () { return Object.keys(buffers); } };
 })();
 
 </script>

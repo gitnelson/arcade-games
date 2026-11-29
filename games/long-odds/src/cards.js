@@ -1,5 +1,5 @@
 // Long Odds card bank. A card here is a title and the painting it uses. The odds and the impact are
-// drawn by the dealer in rules.js for the current strike value, so any title can carry any odds.
+// drawn by the dealer in rules.js for the current deck tier, so any title can carry any odds.
 // "art" names one of the 12 risk paintings.
 var LO_CARDS = [
   { art: "late-delivery", title: "Courier runs late with the originals" },
@@ -39,4 +39,32 @@ var LO_CARDS = [
   { art: "meeting", title: "Decision maker skips the call" },
   { art: "meeting", title: "Questions go unanswered all week" }
 ];
-if (typeof module !== "undefined") module.exports = { LO_CARDS: LO_CARDS };
+// The player's move bank. Power and odds are drawn by the dealer for the current deck tier.
+// Sure moves use the five plain paintings; bold moves (long shots) use the three bold ones.
+var LO_MOVES = [
+  { art: "dry-run", bold: false, title: "Run a dry run" },
+  { art: "dry-run", bold: false, title: "Rehearse the walkthrough" },
+  { art: "dry-run", bold: false, title: "Test the upload a day early" },
+  { art: "reviewer", bold: false, title: "Add a second reviewer" },
+  { art: "reviewer", bold: false, title: "Get a fresh pair of eyes" },
+  { art: "reviewer", bold: false, title: "Ask for a peer check" },
+  { art: "buffer", bold: false, title: "Build in a buffer day" },
+  { art: "buffer", bold: false, title: "Pad the timeline" },
+  { art: "buffer", bold: false, title: "Hold a day in reserve" },
+  { art: "early-draft", bold: false, title: "Send an early draft" },
+  { art: "early-draft", bold: false, title: "Share a rough cut first" },
+  { art: "early-draft", bold: false, title: "Outline it today" },
+  { art: "check-in", bold: false, title: "Book a quick check-in" },
+  { art: "check-in", bold: false, title: "Confirm the plan in writing" },
+  { art: "check-in", bold: false, title: "Call the client first" },
+  { art: "favor", bold: true, title: "Call in a favor" },
+  { art: "favor", bold: true, title: "Borrow an expert for a day" },
+  { art: "favor", bold: true, title: "Ask a friend on another team" },
+  { art: "shortcut", bold: true, title: "Pitch the shortcut" },
+  { art: "shortcut", bold: true, title: "Skip a review round" },
+  { art: "shortcut", bold: true, title: "Reuse last year's file" },
+  { art: "pitch", bold: true, title: "Pitch a bold new approach" },
+  { art: "pitch", bold: true, title: "Ask for an extension" },
+  { art: "pitch", bold: true, title: "Escalate for a fast answer" }
+];
+if (typeof module !== "undefined") module.exports = { LO_CARDS: LO_CARDS, LO_MOVES: LO_MOVES };

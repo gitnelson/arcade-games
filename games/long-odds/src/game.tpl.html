@@ -23,19 +23,20 @@
     </div>
   </header>
 
-  <div class="duelist" id="rival"><div class="port" id="rival-port"><div class="life" id="mlife">30</div></div><div class="who"><span id="rival-name"></span><small id="rival-tag"></small></div></div>
+  <div class="duelist" id="rival"><div class="port" id="rival-port"><div class="life" id="mlife">30</div></div><div class="who"><span id="rival-name"></span><small id="rival-tag"></small></div><div id="bank" hidden><span>Last stand</span><b id="bank-n"></b><div class="bt"><i></i></div></div></div>
   <div id="row" role="group" aria-label="Risks this turn"></div>
-  <p id="hint" aria-live="polite"></p>
   <div id="fuse" hidden><i></i></div>
-  <div id="tray" aria-live="polite"></div>
-  <div class="duelist" id="lead"><div class="port" id="lead-port"><div class="life" id="plife">30</div></div></div>
+  <p id="hint" aria-live="polite"></p>
+  <div id="tier"><div>Deck tier<div class="pips" id="tier-pips"></div></div><small id="tier-name"></small></div>
+  <div id="tray" role="group" aria-label="Your move cards"></div>
+  <div class="duelist" id="lead"><div class="port" id="lead-port"><div class="life" id="plife">30</div></div><div class="who" id="lead-name"></div></div>
   <div id="go"><button type="button" class="cta" id="btn" disabled>Resolve</button><div class="lab">Enter</div></div>
 
-  <section id="pick" hidden role="group" aria-label="Pick one">
-    <h2>Pick one</h2>
+  <section id="pick" hidden role="group" aria-label="Draft a move">
+    <h2>Draft a move</h2>
     <div class="boons">
-      <button type="button" class="boon" id="boon-sure"><span class="key">1</span><small>Sure thing</small><b id="bs-amt"></b><span id="bs-what"></span><i class="res"></i></button>
-      <button type="button" class="boon" id="boon-chance"><span class="key">2</span><small id="bc-odds"></small><div class="pips" id="bc-pips"></div><b id="bc-amt"></b><span id="bc-what"></span><i class="res"></i></button>
+      <div class="mcard boon" id="boon-sure" role="button" tabindex="0"></div>
+      <div class="mcard boon" id="boon-chance" role="button" tabindex="0"></div>
     </div>
     <p id="pick-why"></p>
   </section>
@@ -48,9 +49,9 @@
     <div class="vs"><div class="vport" id="l-lead"></div><span>VS</span><div class="vport" id="l-rival"></div></div>
     <h1 id="l-title"></h1>
     <ol class="how">
-      <li><b id="l-rivalname"></b> plays the things that might go wrong. Each one shows how often it has happened and what it costs.</li>
-      <li>Put a token on a risk to <b>shield</b> it. Every token you hold back <b>strikes</b> him instead.</li>
-      <li>You cannot cover everything. Shield what is likely to cost more than a strike is worth.</li>
+      <li><b id="l-rivalname"></b> plays what might go wrong. Each risk shows how often it has happened and what it costs.</li>
+      <li>You hold <b>moves</b>. Each one <b>blocks</b> a risk or <b>attacks</b> him.</li>
+      <li>Block only when the risk is likely to cost more than the card you spend is worth.</li>
     </ol>
     <button type="button" class="cta big" id="b-start">Deal me in</button>
     <div class="opts">
@@ -69,6 +70,7 @@
       <div><small>Best today</small><b id="r-best"></b></div>
     </div>
     <p id="r-cap"></p>
+    <p id="r-bonus" hidden></p>
     <ul id="r-debrief"></ul>
     <button type="button" class="cta big" id="b-again">Play again</button>
   </section>

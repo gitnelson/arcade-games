@@ -1,38 +1,35 @@
 # Long Odds
 
-A two-minute card duel that trains people to weigh a risk before spending effort on it.
+A card duel that trains people to weigh a risk, and their own options, before spending effort.
 
 ## How it plays
 
-You sit across a lamplit table from Murphy, the spirit of everything that can go wrong. Each turn he plays a few risks from an ordinary work week: a late sign-off, a system outage, a reviewer out sick.
+You sit across a lamplit table from Murphy. Each turn he plays a few risks from a work week, like "Key reviewer calls in sick." Each shows how often it happened in the last ten times and what it costs if it hits.
 
-Every risk card shows two things. How often it has happened in the last ten times, and what it costs you if it hits.
+You hold a few painted move cards. Most are sure things. Some are long shots that land only part of the time. Tap a card onto a risk to cover it. Cards left in your hand attack him. Then his risks flip one by one and hit or fizzle.
 
-You have a few tokens and never enough. Put a token on a risk to shield it. Every token you hold back strikes Murphy instead. Then the cards flip, one by one, and each risk either hits or fizzles.
-
-A clean turn makes your strike stronger. A poor one weakens it. After eight turns Murphy makes a last stand, and the strike you earned decides whether you can finish him.
+A clean turn makes your deck stronger, and a bad call weakens it. Twice in a run you draft a card: a sure one or a long shot. The first four turns are guided, and two of them ask which of your two cards hits harder on average. Empty Murphy's reserve early and the duel ends on the spot. Otherwise it ends in a three-turn last stand.
 
 ## What it trains
 
-Judgment under uncertainty. Three habits in particular:
+Judgment under uncertainty. Four habits:
 
-- **Weigh chance and cost together.** A risk that looks frightening and rarely happens is often not worth covering. A dull one that happens most weeks often is.
-- **Count what protection costs.** Every token spent on a shield is a strike you did not make. Covering everything loses.
-- **Judge the decision apart from the result.** A good call can still get hit, and a bad one can get lucky. The game marks each call right or wrong separately from how the flip went, and the end screen names the difference: "good call, bad break".
+- **Weigh how often against how much.** A frightening risk that rarely happens is often not worth covering.
+- **Weigh your own options the same way.** A big number with long odds is not a strong card.
+- **Count what protection costs.** A card spent covering is a card that did not push the work forward. Covering everything loses. So does covering nothing.
+- **Judge the decision apart from the result.** The game marks each call right or wrong whatever the flip does: "good call, bad break."
 
 ## Why this skill, in this kind of game
 
-A card duel is already a game about risk. You never have enough to answer everything, so every turn asks what is worth answering. We kept that tension and replaced the fantasy creatures with things that go wrong at work.
+A card duel is already a game about not having enough to answer everything. We kept that tension and swapped the fantasy creatures for things that go wrong at work. Your own deck now carries the same lesson: your long shots tempt you the way his big costs do.
 
-The answer cannot be read off the biggest number. Most cards are look-alikes: a large cost with a thin track record, or a small cost that hits nearly every time. In testing with simulated players, one who always shielded the biggest costs made a clean decision about a third of the time and reached a top rank in fewer than 1 run in 100. A player who weighed chance against cost every time reached a top rank in 97 of 100.
+In testing with simulated players, one who always attacked with the biggest number made a clean call 61% of the time and reached the top rank in 1.6% of runs. One who weighed it right every time reached it in 94.2%.
 
-Luck moves the life totals, which is what makes the flips exciting. Rank comes from the decisions, so a careful player who has an unlucky run still ranks well.
+Rank is capped by the share of calls you got right, so a careful player with bad luck still ranks well. The game does not score a few turns. When one hit could end the duel, or one long shot could win it, the usual trade stops being the whole story. The game says so before the turn.
 
 ## What to know before sharing it
 
-- It is deliberately louder and flashier than the brand guide and the usual guidance on celebration. The start screen carries a flash warning and switches for the effects and the turn timer.
-- A run lasts about two minutes, longer than the 60-second games.
-- The first two turns are guided, so the game explains itself by doing.
-- The paintings were generated with an AI image tool and have not been through a brand or legal review.
-- The risks are fictional. A subject-matter expert has not yet reviewed the wording.
-- It has not yet been played by a new player, heard with sound by a person, or opened on a firm laptop through a SharePoint link.
+- It is louder and flashier than the brand guide. Players can turn off the flashing and the timer.
+- The paintings are AI-generated and have had no brand or legal review.
+- The risks are fictional. The card wording has had no subject-matter review.
+- The built game has been played by its developer and by script. No new player has tried it, only its developer has heard the sound, touch input is untested, and it has not been opened on a firm laptop through a SharePoint link.
