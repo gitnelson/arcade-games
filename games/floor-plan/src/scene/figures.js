@@ -11,11 +11,12 @@ const { fillLimb, mix, shade, rgba } = P2;
 const TW = 3.2, TH = 4.3;   // the trace box every part shares (figure units: x centered, y up from the feet)
 
 const DOLLS = {
-  partner: { skin: SKIN[3], hair: HAIR.gray, top: PAL.navy, pants: '#4a4650', shoes: PAL.inkD, prop: 'briefcase', coat: true },
+  // brand wash: suits and knits in charcoal, grays and cream, at most one tangerine piece each
+  partner: { skin: SKIN[3], hair: HAIR.gray, top: PAL.navy, pants: PAL.tealD, shoes: PAL.inkD, prop: 'briefcase', coat: true },
   director: { skin: SKIN[0], hair: HAIR.brown, top: PAL.teal, pants: PAL.navyD, shoes: PAL.kraftD, prop: 'tube', bun: true },
-  manager: { skin: SKIN[2], hair: HAIR.black, top: PAL.mustard, pants: PAL.navy, shoes: PAL.inkD, prop: 'clipboard', curls: true },
-  senior: { skin: SKIN[1], hair: HAIR.auburn, top: PAL.navy, pants: '#6b5a48', shoes: PAL.inkD, prop: 'laptop', bald: true },
-  associate: { skin: SKIN[4], hair: HAIR.black, top: PAL.cream, pants: PAL.navyD, shoes: PAL.orangeD, prop: 'folders', pony: true, skirt: PAL.teal },
+  manager: { skin: SKIN[2], hair: HAIR.black, top: PAL.gray1, pants: PAL.navy, shoes: PAL.inkD, prop: 'clipboard', curls: true },
+  senior: { skin: SKIN[1], hair: HAIR.auburn, top: PAL.navy, pants: PAL.gray3, shoes: PAL.inkD, prop: 'laptop', bald: true },
+  associate: { skin: SKIN[4], hair: HAIR.black, top: PAL.cream, pants: PAL.navyD, shoes: PAL.navy, prop: 'folders', pony: true, skirt: PAL.teal },
   analyst: { skin: SKIN[5], hair: HAIR.ginger, top: PAL.orange, pants: PAL.navyL, shoes: PAL.cream, prop: 'mug', phones: true },
 };
 export const ROLE_IDS = Object.keys(DOLLS);
@@ -37,7 +38,7 @@ function torso(d) {
   if (d.coat) {
     parts.push([t, (g) => { g.beginPath(); g.moveTo(-SX, SH + 0.15); g.quadraticCurveTo(-SX - 0.06, SH + 0.32, -0.3, SH + 0.32); g.lineTo(0.3, SH + 0.32); g.quadraticCurveTo(SX + 0.06, SH + 0.32, SX, SH + 0.15); g.lineTo(0.74, 0.6); g.lineTo(-0.74, 0.6); g.closePath(); g.fill(); }, { rim: 0.5, lip: 1 }]);
     parts.push([PAL.cream, (g) => { g.beginPath(); pP(g, [[-0.24, SH + 0.3], [0.24, SH + 0.3], [0, 1.65]]); g.fill(); }, { lip: 0.8 }]);
-    parts.push([PAL.orangeD, (g) => { g.beginPath(); pP(g, [[-0.07, SH + 0.22], [0.07, SH + 0.22], [0.1, 1.8], [0, 1.7], [-0.1, 1.8]]); g.fill(); }, { lip: 1, shadow: 1 }]);
+    parts.push([PAL.gray2, (g) => { g.beginPath(); pP(g, [[-0.07, SH + 0.22], [0.07, SH + 0.22], [0.1, 1.8], [0, 1.7], [-0.1, 1.8]]); g.fill(); }, { lip: 1, shadow: 1 }]);
     parts.push([PAL.navyL, (g) => { g.beginPath(); pP(g, [[-0.3, SH + 0.3], [-0.04, 1.6], [-0.22, 1.6], [-0.5, 2.1]]); pP(g, [[0.3, SH + 0.3], [0.5, 2.1], [0.22, 1.6], [0.04, 1.6]]); g.fill(); }, { lip: 1, shadow: 1.2 }]);
     parts.push([PAL.orange, (g) => { g.beginPath(); pP(g, [[0.26, 2.0], [0.46, 2.0], [0.42, 2.12], [0.36, 2.06], [0.3, 2.13]]); g.fill(); }, { lip: 1 }]);
     parts.push([PAL.cream, (g) => { g.beginPath(); for (const y of [1.45, 1.15, 0.85]) pE(g, -0.12, y, 0.05, 0.05); g.fill(); }, { print: true }]);
@@ -51,13 +52,13 @@ function torso(d) {
     parts.push([PAL.orange, (g) => { g.beginPath(); pR(g, -0.34, SH + 0.14, 0.68, 0.2, 0.1); pR(g, 0.08, 1.45, 0.2, 0.92, 0.08); g.fill(); }, { lip: 1, shadow: 1.3 }]);
     parts.push([PAL.cream, (g) => { g.beginPath(); for (let i = 0; i < 3; i++) pR(g, 0.1, 1.55 + i * 0.22, 0.16, 0.06); g.fill(); }, { print: true }]);
   } else if (d.prop === 'clipboard') {   // manager: cardigan over a teal shirt, lanyard
-    parts.push([PAL.teal, (g) => { g.beginPath(); pP(g, [[-0.26, SH + 0.3], [0.26, SH + 0.3], [0.12, 1.2], [-0.12, 1.2]]); g.fill(); }, { lip: 0.8 }]);
+    parts.push([PAL.navy, (g) => { g.beginPath(); pP(g, [[-0.26, SH + 0.3], [0.26, SH + 0.3], [0.12, 1.2], [-0.12, 1.2]]); g.fill(); }, { lip: 0.8 }]);
     parts.push([PAL.navy, (g) => { g.lineWidth = 0.06; g.beginPath(); g.moveTo(-0.22, SH + 0.28); g.lineTo(0, 1.95); g.lineTo(0.22, SH + 0.28); g.stroke(); }, { print: true }]);
-    parts.push([shade(PAL.mustard, -0.2), (g) => { g.beginPath(); pR(g, -SX, 1.15, SX * 2, 0.18, 0.06); g.fill(); }, { lip: 0.6 }]);
+    parts.push([PAL.gray2, (g) => { g.beginPath(); pR(g, -SX, 1.15, SX * 2, 0.18, 0.06); g.fill(); }, { lip: 0.6 }]);
   } else if (d.prop === 'laptop') {      // senior: shirt, navy vest, teal tie
     parts.push([PAL.cream, (g) => { g.beginPath(); pR(g, -SX, 1.15, SX * 2, SH + 0.32 - 1.15, 0.3); g.fill(); }, { lip: 0.5 }]);
     parts.push([PAL.navy, (g) => { g.beginPath(); pP(g, [[-0.48, SH + 0.1], [-0.18, SH + 0.1], [0, 1.6], [0.18, SH + 0.1], [0.48, SH + 0.1], [0.5, 1.2], [-0.5, 1.2]]); g.fill(); }, { lip: 1, shadow: 1.2, rim: 0.3 }]);
-    parts.push([PAL.teal, (g) => { g.beginPath(); pP(g, [[-0.07, SH + 0.28], [0.07, SH + 0.28], [0.1, 1.75], [0, 1.62], [-0.1, 1.75]]); g.fill(); }, { lip: 1, shadow: 1 }]);
+    parts.push([PAL.orange, (g) => { g.beginPath(); pP(g, [[-0.07, SH + 0.28], [0.07, SH + 0.28], [0.1, 1.75], [0, 1.62], [-0.1, 1.75]]); g.fill(); }, { lip: 1, shadow: 1 }]);
     parts.push([PAL.cream, (g) => { g.beginPath(); for (const y of [1.45, 1.3]) pE(g, 0, y, 0.045, 0.045); g.fill(); }, { print: true }]);
   } else if (d.prop === 'folders') {     // associate: blouse with an orange collar
     parts.push([PAL.orange, (g) => { g.beginPath(); pE(g, -0.15, SH + 0.24, 0.2, 0.1, -0.3); pE(g, 0.15, SH + 0.24, 0.2, 0.1, 0.3); g.fill(); }, { lip: 1, shadow: 1.2 }]);
@@ -103,9 +104,9 @@ function head(d) {
 
 function hairBack(d) {
   const h = d.hair;
-  if (d.bun) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.96, 0.56, 0.55); pE(g, 0, 3.55, 0.27, 0.25); g.fill(); }, { lip: 1, rim: 0.4 }], [PAL.orange, (g) => { g.beginPath(); pR(g, -0.2, 3.3, 0.4, 0.08, 0.04); g.fill(); }, { lip: 0.6 }]];
+  if (d.bun) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.96, 0.56, 0.55); pE(g, 0, 3.55, 0.27, 0.25); g.fill(); }, { lip: 1, rim: 0.4 }], [PAL.gray3, (g) => { g.beginPath(); pR(g, -0.2, 3.3, 0.4, 0.08, 0.04); g.fill(); }, { lip: 0.6 }]];
   if (d.curls) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.98, 0.7, 0.64); g.fill(); }, { lip: 1, rim: 0.4 }]];
-  if (d.pony) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.9, 0.58, 0.6); pR(g, -0.6, 2.25, 1.2, 0.7, 0.25); g.fill(); fillLimb(g, 0.25, 3.35, 1.05, 3.4, 0.95, 2.25, 0.36, 0.14); }, { lip: 1, rim: 0.4 }], [PAL.orange, (g) => { g.beginPath(); pE(g, 0.42, 3.34, 0.1, 0.13, 0.6); g.fill(); }, { lip: 1, shadow: 1 }]];
+  if (d.pony) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.9, 0.58, 0.6); pR(g, -0.6, 2.25, 1.2, 0.7, 0.25); g.fill(); fillLimb(g, 0.25, 3.35, 1.05, 3.4, 0.95, 2.25, 0.36, 0.14); }, { lip: 1, rim: 0.4 }], [PAL.gray2, (g) => { g.beginPath(); pE(g, 0.42, 3.34, 0.1, 0.13, 0.6); g.fill(); }, { lip: 1, shadow: 1 }]];
   if (d.phones) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.98, 0.55, 0.55); g.fill(); }, { lip: 1, rim: 0.4 }]];
   if (d.coat) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.98, 0.55, 0.52); g.fill(); }, { lip: 1, rim: 0.4 }]];
   if (d.bald) return [[h, (g) => { g.beginPath(); pE(g, 0, 2.98, 0.58, 0.26); g.fill(); }, { lip: 1, rim: 0.4 }]];
@@ -127,7 +128,7 @@ function accessory(d) {
   if (d.bald) return [[d.hair, (g) => { g.beginPath(); g.moveTo(-0.44, 2.86); g.quadraticCurveTo(-0.46, 2.3, 0, 2.28); g.quadraticCurveTo(0.46, 2.3, 0.44, 2.86); g.quadraticCurveTo(0.2, 2.68, 0, 2.7); g.quadraticCurveTo(-0.2, 2.68, -0.44, 2.86); g.closePath(); g.fill(); }, { lip: 1, rim: 0.4, shadow: 1 }],
     [mix(d.hair, '#fff0dc', 0.55), (g) => { g.lineWidth = 0.04; g.beginPath(); g.arc(0, 2.58, 0.1, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }, { print: true }]];
   if (d.phones) return [[PAL.navy, (g) => { g.lineWidth = 0.13; g.strokeStyle = g.fillStyle; g.beginPath(); g.arc(0, 2.92, 0.6, Math.PI * 0.04, Math.PI * 0.96); g.stroke(); g.beginPath(); pR(g, -0.72, 2.66, 0.26, 0.42, 0.12); pR(g, 0.46, 2.66, 0.26, 0.42, 0.12); g.fill(); }, { lip: 1, rim: 0.4, shadow: 1.2 }],
-    [PAL.orange, (g) => { g.beginPath(); pE(g, -0.59, 2.87, 0.06, 0.1); pE(g, 0.59, 2.87, 0.06, 0.1); g.fill(); }, { lip: 0.8 }]];
+    [PAL.gray2, (g) => { g.beginPath(); pE(g, -0.59, 2.87, 0.06, 0.1); pE(g, 0.59, 2.87, 0.06, 0.1); g.fill(); }, { lip: 0.8 }]];
   return null;
 }
 
@@ -148,12 +149,12 @@ function prop(d) {
       [PAL.navyL, (g) => { g.beginPath(); pR(g, 0.32, 1.62, 0.98, 0.05, 0.02); g.fill(); }, { lip: 0.6 }],
       [PAL.orange, (g) => { g.beginPath(); pE(g, 1.18, 1.58, 0.04, 0.04); g.fill(); }, { print: true }]];
     case 'folders': return [[PAL.navy, (g) => { g.beginPath(); pR(g, -0.5, 1.25, 1.0, 0.3, 0.04); g.fill(); }, { lip: 1, rim: 0.4, shadow: 1.2 }],
-      [PAL.orange, (g) => { g.beginPath(); pR(g, -0.46, 1.52, 0.94, 0.28, 0.04); pR(g, 0.2, 1.78, 0.26, 0.08, 0.02); g.fill(); }, { lip: 1, shadow: 1.2 }],
+      [PAL.gray1, (g) => { g.beginPath(); pR(g, -0.46, 1.52, 0.94, 0.28, 0.04); pR(g, 0.2, 1.78, 0.26, 0.08, 0.02); g.fill(); }, { lip: 1, shadow: 1.2 }],
       [PAL.cream, (g) => { g.beginPath(); pR(g, -0.52, 1.78, 1.0, 0.3, 0.04); g.fill(); }, { lip: 1, shadow: 1.2 }],
       [PAL.teal, (g) => { g.beginPath(); pR(g, -0.44, 2.05, 0.92, 0.26, 0.04); pR(g, -0.4, 2.29, 0.26, 0.08, 0.02); g.fill(); }, { lip: 1, shadow: 1.2 }],
       [d.skin, (g) => { g.beginPath(); pE(g, -0.5, 1.6, 0.14, 0.14); pE(g, 0.5, 1.6, 0.14, 0.14); g.fill(); }, { lip: 1, shadow: 1 }]];
     case 'mug': return [[PAL.cream, (g) => { g.beginPath(); pR(g, 0.36, 1.62, 0.36, 0.42, 0.05); g.fill(); g.lineWidth = 0.07; g.strokeStyle = g.fillStyle; g.beginPath(); g.arc(0.76, 1.84, 0.1, -1.4, 1.4); g.stroke(); }, { lip: 1, rim: 0.5, shadow: 1.2 }],
-      [PAL.orange, (g) => { g.beginPath(); pR(g, 0.36, 1.78, 0.36, 0.1); g.fill(); }, { lip: 0.6 }],
+      [PAL.gray3, (g) => { g.beginPath(); pR(g, 0.36, 1.78, 0.36, 0.1); g.fill(); }, { lip: 0.6 }],
       [d.skin, (g) => { g.beginPath(); pE(g, 0.4, 1.74, 0.13, 0.13); g.fill(); }, { lip: 1, shadow: 1 }]];
   }
   return null;

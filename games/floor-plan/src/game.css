@@ -1,9 +1,9 @@
 /* Floor Plan: the paper HUD around the canvas scene. Colors come from FP_THEME (ui.js sets the variables). */
 :root {
-  --ink: #4A3426; --page: #EFE0C2; --core: #FBF6EA; --edge: #D9C49C; --accent: #B4481C; --surround: #2A1A12;
-  --cut: inset 1px 1px 0 rgb(251 246 234 / .75), 0 0 0 1px rgb(74 44 34 / .8), 1px 1px 0 1px rgb(74 44 34 / .8);
-  --contact: 2px 3px 2px rgb(74 44 34 / .45);
-  --cast: 8px 12px 18px rgb(74 44 34 / .24);
+  --ink: #23262B; --page: #FBF3EC; --core: #FFFAF5; --edge: #CBD1D6; --accent: #FD5108; --onAccent: #1B1D21; --surround: #23262B;
+  --cut: inset 1px 1px 0 rgb(255 250 245 / .75), 0 0 0 1px rgb(35 38 43 / .8), 1px 1px 0 1px rgb(35 38 43 / .8);
+  --contact: 2px 3px 2px rgb(35 38 43 / .45);
+  --cast: 8px 12px 18px rgb(35 38 43 / .24);
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .4 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
   --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971,
     0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011,
@@ -26,9 +26,9 @@ body { color: var(--ink); font: var(--fs)/1.45 Georgia, 'Times New Roman', serif
 .btn { font: 600 .82em/1 Georgia, 'Times New Roman', serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ink);
   border: 0; padding: .8em 1.3em; cursor: pointer; transition: transform .08s, box-shadow .08s; }
 .btn:hover { transform: translateY(-1px); }
-.btn:active { transform: translate(1px, 2px); box-shadow: var(--cut), 0 0 0 var(--edge), 1px 1px 1px rgb(74 44 34 / .45); }
+.btn:active { transform: translate(1px, 2px); box-shadow: var(--cut), 0 0 0 var(--edge), 1px 1px 1px rgb(35 38 43 / .45); }
 .btn:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
-.btn.primary { background: var(--paper), var(--accent); color: var(--core); }
+.btn.primary { background: var(--paper), var(--accent); color: var(--onAccent); }
 .btn.big { font-size: .95em; padding: 1em 1.6em; }
 .btn.small { font-size: .66em; padding: .7em 1em; }
 .btn:disabled { opacity: .45; box-shadow: var(--cut); transform: none; cursor: default; }
@@ -71,15 +71,28 @@ body { color: var(--ink); font: var(--fs)/1.45 Georgia, 'Times New Roman', serif
 .memo::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .38em; background: var(--accent); border-radius: 3px 0 0 4px; opacity: .85; }
 .memo .who { white-space: nowrap; font-weight: 600; }
 .memo .who img { height: 2.2em; width: 2.2em; vertical-align: -.7em; margin: -.3em .12em -.3em 0; object-fit: contain; }
-.memo.broken { box-shadow: var(--cut), 0 0 0 3px #8C2F1D, var(--contact), var(--cast); animation: wobble .5s linear both; }
+.memo.broken { box-shadow: var(--cut), 0 0 0 3px #C52A1A, var(--contact), var(--cast); animation: wobble .5s linear both; }
 .memo.broken::after { content: 'Does not hold'; position: absolute; right: .5em; top: -.75em; padding: .2em .6em; font-size: .62em; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--core); background: #8C2F1D; border-radius: 2px 3px 2px 3px; transform: rotate(2deg); }
+  letter-spacing: .12em; text-transform: uppercase; color: var(--core); background: #C52A1A; border-radius: 2px 3px 2px 3px; transform: rotate(2deg); }
 @keyframes wobble { 0%, 100% { translate: 0; } 20% { translate: -5px; } 45% { translate: 4px; } 70% { translate: -2px; } }
 
-#teach { margin: .2em .4em 0; font-style: italic; color: var(--core); text-shadow: 0 1px 3px rgb(42 26 18 / .85), 0 0 12px rgb(42 26 18 / .6); }
-#say { margin: 0 .4em; min-height: 1.45em; font-style: italic; color: var(--core); text-shadow: 0 1px 3px rgb(42 26 18 / .85), 0 0 12px rgb(42 26 18 / .6); }
+/* the thinking habit: the one accent-colored card, so it reads as the lesson and not as another memo */
+.habit { display: flex; flex-direction: column; gap: .12em; padding: .6em .9em .65em; background: var(--paper), var(--accent); color: var(--onAccent);
+  border-radius: 3px 5px 4px 6px; box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast); }
+.habit .label { font-size: .64em; opacity: .85; }
+.habit b { font-size: 1.12em; line-height: 1.2; }
+.habit span:last-child { font-style: italic; font-size: .92em; }
+.habit span:last-child:empty { display: none; }
+.habit.done { background: var(--paper), var(--page); color: var(--ink); box-shadow: var(--cut), inset 0 .28em 0 var(--accent), var(--contact), var(--cast); padding-top: .8em; }
+#memos.picking .memo { opacity: .62; transition: opacity .15s; }
+#memos.picking .memo.named { opacity: 1; box-shadow: var(--cut), 0 0 0 2px var(--accent), 1px 2px 0 var(--edge), var(--contact), var(--cast); }
+#say { align-self: flex-start; margin: 0; padding: .3em .7em; font-style: italic; font-size: .9em; background: var(--paper), var(--page);
+  border-radius: 2px 4px 3px 4px; box-shadow: var(--cut), var(--contact); }
+#say:empty { display: none; }
+#r-habits { margin: .35em 0 .9em; padding-left: 1.2em; font-size: .9em; }
+#r-habits li { margin: .3em 0; }
 .go { display: flex; align-items: center; gap: .9em; margin-top: .2em; }
-.go .lab { font-size: .68em; letter-spacing: .14em; text-transform: uppercase; color: var(--core); opacity: .85; text-shadow: 0 1px 3px rgb(42 26 18 / .85); }
+.go .lab { font-size: .68em; letter-spacing: .14em; text-transform: uppercase; padding: .35em .6em; background: var(--paper), var(--page); border-radius: 2px 3px 2px 3px; box-shadow: var(--cut); }
 
 /* ---------- results ---------- */
 .r-stats { display: flex; gap: 1.8em; margin: .2em 0 .9em; }
@@ -93,7 +106,7 @@ body { color: var(--ink); font: var(--fs)/1.45 Georgia, 'Times New Roman', serif
 #mark { position: absolute; left: 34%; top: 46%; translate: -50% -50%; rotate: -8deg; padding: .25em .7em; pointer-events: none; opacity: 0;
   font: 600 clamp(26px, 4.2vw, 64px)/1 Georgia, 'Times New Roman', serif; letter-spacing: .12em; text-transform: uppercase;
   color: var(--accent); border: .09em solid currentColor; border-radius: .12em; mix-blend-mode: multiply; }
-#mark.wrong { color: #8C2F1D; }
+#mark.wrong { color: #C52A1A; }
 #mark.show { animation: stamp 1.5s linear both; }
 @keyframes stamp { 0% { opacity: 0; scale: 1.18; } 6% { opacity: .9; scale: 1; } 70% { opacity: .9; } 100% { opacity: 0; } }
 
@@ -111,8 +124,16 @@ body { color: var(--ink); font: var(--fs)/1.45 Georgia, 'Times New Roman', serif
   .memo { padding: .34em .6em .38em .95em; line-height: 1.32; font-size: .95em; }
   .memo:nth-child(odd), .memo:nth-child(even) { margin-left: 0; margin-right: 0; transform: none; }
   .memo .who img { height: 1.7em; width: 1.7em; vertical-align: -.5em; margin: -.25em .1em -.25em 0; }
-  #teach, #say { font-size: .88em; margin: 0 .3em; min-height: 0; }
-  #say:empty { display: none; }
+  #scene { height: 45dvh; }
+  #side { top: 45dvh; overflow: visible; }
+  #mark { top: 22dvh; }
+  .habit { padding: .3em .8em .35em; gap: 0; }
+  .habit .label { display: none; }
+  .habit b { font-size: .98em; }
+  .habit span:last-child { font-size: .82em; }
+  .habit.done { padding-top: .5em; }
+  .memo { font-size: .9em; }
+  #say { position: absolute; left: 12px; right: auto; top: -8px; translate: 0 -100%; max-width: calc(100% - 24px); font-size: .8em; }
   .go { margin-top: auto; padding-top: .2em; }
   .go .lab, .keys { display: none; }
   .go .btn { flex: 1; }

@@ -173,8 +173,8 @@ export function outsideCard({ w, h, y0, mood, seed = 3 }) {
 /** The corridor seen through the door's glass. */
 export function corridorCard({ w, h, y0 }) {
   return { pts: rectPts(-w / 2, y0, w / 2, y0 + h), noFoot: true, noSkip: true, paint: (P) => {
-    P.gradient('#d9c49a', '#efe1c0', 0);
-    P.layer((g) => { g.beginPath(); pR(g, -w / 2 - 0.1, y0, w + 0.2, h * 0.3); g.fill(); }, PAL.sage, { lip: 0.6 });
+    P.gradient('#d8dce0', '#f0eeec', 0);
+    P.layer((g) => { g.beginPath(); pR(g, -w / 2 - 0.1, y0, w + 0.2, h * 0.3); g.fill(); }, PAL.gray2, { lip: 0.6 });
     P.layer((g) => { g.beginPath(); pR(g, -0.2, y0 + h * 0.55, 0.4, 0.5, 0.15); g.fill(); }, PAL.cream, { lip: 1, shadow: 1 });
   } };
 }
@@ -198,8 +198,8 @@ export function clock(cx, cy, rad) {
 export function pinboard(cx, y0, w, h, r) {
   return { pts: rrPts(cx - w / 2, y0, w, h, 0.06), noFoot: true, noSkip: true, paint: (P) => {
     P.fill(PAL.kraftD);
-    P.layer((g) => { g.beginPath(); pR(g, cx - w / 2 + 0.12, y0 + 0.12, w - 0.24, h - 0.24, 0.03); g.fill(); }, '#c99a63', { lip: 1, shade: 0.8 });
-    P.marks('dot', { color: '#8a5a30', alpha: 0.35, size: 0.035, density: 0.8, region: { x0: cx - w / 2, y0, x1: cx + w / 2, y1: y0 + h } });
+    P.layer((g) => { g.beginPath(); pR(g, cx - w / 2 + 0.12, y0 + 0.12, w - 0.24, h - 0.24, 0.03); g.fill(); }, '#d2bba3', { lip: 1, shade: 0.8 });
+    P.marks('dot', { color: '#9a826c', alpha: 0.35, size: 0.035, density: 0.8, region: { x0: cx - w / 2, y0, x1: cx + w / 2, y1: y0 + h } });
     const notes = [[PAL.cream, -0.32, 0.62, 0.62, 0.52, 0.08], [PAL.orangeL, 0.36, 0.7, 0.55, 0.5, -0.1], [PAL.tealL, -0.4, 0.15, 0.52, 0.48, -0.06], [PAL.mustard, 0.3, 0.16, 0.6, 0.42, 0.07]];
     for (const [c, nx, ny, nw, nh, rot] of notes) {
       P.layer((g) => { g.save(); g.translate(cx + nx * (w / 1.8), y0 + ny * (h / 1.25) + 0.15); g.rotate(rot); g.beginPath(); pR(g, -nw / 2, -nh / 2 + 0.1, nw, nh, 0.02); g.fill(); g.restore(); }, c, { lip: 1, shadow: 1.3, shade: 0.5 });
@@ -216,7 +216,7 @@ export function picture(cx, y0, w, h) {
     P.fill(PAL.navyD);
     P.layer((g) => { g.beginPath(); pR(g, cx - w / 2 + 0.12, y0 + 0.12, w - 0.24, h - 0.24); g.fill(); }, PAL.cream, { lip: 1, shade: 0.6, rim: 0.5 });
     const ax = cx - w / 2 + 0.3, aw = w - 0.6, ay = y0 + 0.3, ah = h - 0.6;
-    P.layer((g) => { g.beginPath(); pR(g, ax, ay, aw, ah); g.fill(); }, '#e8c9a0', { lip: 0.6, shadow: 1 });
+    P.layer((g) => { g.beginPath(); pR(g, ax, ay, aw, ah); g.fill(); }, '#f3e6dc', { lip: 0.6, shadow: 1 });
     P.layer((g) => { g.beginPath(); pE(g, ax + aw * 0.68, ay + ah * 0.66, aw * 0.16, aw * 0.16); g.fill(); }, PAL.orange, { lip: 1, shadow: 1 });
     P.layer((g) => { g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, ay + ah * 0.42); g.quadraticCurveTo(ax + aw * 0.3, ay + ah * 0.72, ax + aw * 0.55, ay + ah * 0.38); g.quadraticCurveTo(ax + aw * 0.8, ay + ah * 0.2, ax + aw, ay + ah * 0.45); g.lineTo(ax + aw, ay); g.closePath(); g.fill(); }, PAL.teal, { lip: 1, shadow: 1.2 });
     P.layer((g) => { g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, ay + ah * 0.2); g.quadraticCurveTo(ax + aw * 0.5, ay + ah * 0.36, ax + aw, ay + ah * 0.16); g.lineTo(ax + aw, ay); g.closePath(); g.fill(); }, PAL.tealD, { lip: 1, shadow: 1.2 });
@@ -226,7 +226,7 @@ export function picture(cx, y0, w, h) {
 export function whiteboard(cx, y0, w, h, r) {
   return { pts: rectPts(cx - w / 2, y0, cx + w / 2, y0 + h), noFoot: true, noSkip: true, paint: (P) => {
     P.fill(PAL.kraftD);
-    P.layer((g) => { g.beginPath(); pR(g, cx - w / 2 + 0.1, y0 + 0.18, w - 0.2, h - 0.28); g.fill(); }, '#f3ead6', { lip: 1, shade: 0.6, rim: 0.4 });
+    P.layer((g) => { g.beginPath(); pR(g, cx - w / 2 + 0.1, y0 + 0.18, w - 0.2, h - 0.28); g.fill(); }, '#f8f7f5', { lip: 1, shade: 0.6, rim: 0.4 });
     const bx = cx - w / 2 + 0.4, by = y0 + 0.45, n = 5;
     const hs = [0.35, 0.6, 0.48, 0.8, 0.95].map((v) => v * (h - 1.0));
     P.layer((g) => { g.beginPath(); for (let i = 0; i < n; i++) pR(g, bx + i * 0.34, by, 0.22, hs[i], 0.02); g.fill(); }, PAL.teal, { lip: 0.8, shadow: 0.8 });
@@ -257,7 +257,7 @@ export function wallShelf(cxAt, y0At, w, r) {
 export function curtain(cx, y0, h, flip) {
   const w = 0.95, m = (fn) => (g, col) => { g.scale(flip, 1); fn(g, col); };
   return { noFoot: true, noSkip: true, ...cutPiece('curtain', w * 1.3, h + 0.2, [
-    [PAL.mustard, m((g) => { g.beginPath(); g.moveTo(-w / 2, h); g.lineTo(w / 2, h); g.quadraticCurveTo(w * 0.15, h * 0.45, w * 0.3, 0); g.lineTo(-w * 0.3, 0); g.quadraticCurveTo(-w * 0.35, h * 0.5, -w / 2, h); g.closePath(); g.fill(); }), { rim: 0.4 }],
+    [PAL.gray1, m((g) => { g.beginPath(); g.moveTo(-w / 2, h); g.lineTo(w / 2, h); g.quadraticCurveTo(w * 0.15, h * 0.45, w * 0.3, 0); g.lineTo(-w * 0.3, 0); g.quadraticCurveTo(-w * 0.35, h * 0.5, -w / 2, h); g.closePath(); g.fill(); }), { rim: 0.4 }],
     [PAL.cream, m((g) => { g.strokeStyle = PAL.cream; g.lineWidth = 0.09; for (const t of [-0.25, 0, 0.25]) { g.beginPath(); g.moveTo(t * w, h - 0.05); g.quadraticCurveTo(t * w * 0.6, h * 0.45, t * 0.5 + 0.02, 0.1); g.stroke(); } }), { print: true }],
     [PAL.orange, m((g) => { g.beginPath(); pR(g, -w * 0.32, h * 0.36, w * 0.6, 0.22, 0.08); g.fill(); }), { lip: 1, shadow: 1.3 }],
     [PAL.kraftD, m((g) => { g.beginPath(); pR(g, -w * 0.6, h - 0.08, w * 1.2, 0.14, 0.07); g.fill(); }), { lip: 0.8 }],
@@ -273,7 +273,7 @@ export function deskFront(w, h, r) {
     P.draw((g) => { g.strokeStyle = rgba(PAL.kraftD, 0.35); g.lineWidth = 0.025; for (let i = 0; i < 6; i++) { const y = gh + 0.1 + r() * (h - gh - 0.3); g.beginPath(); g.moveTo(-w / 2, y); g.bezierCurveTo(-w / 6, y + 0.05 * (r() - 0.5), w / 6, y + 0.06 * (r() - 0.5), w / 2, y + 0.03 * (r() - 0.5)); g.stroke(); } });
     P.layer((g) => { g.beginPath(); pR(g, -w / 2 + 0.42, gh + 0.14, w - 1.9, h - gh - 0.42, 0.05); g.fill(); }, PAL.kraftL, { lip: 1, shade: 0.9, shadow: 0.8 });
     P.layer((g) => { g.beginPath(); pR(g, w / 2 - 1.32, h - 0.6, 0.9, 0.36, 0.04); pR(g, w / 2 - 1.32, gh + 0.14, 0.9, h - gh - 0.82, 0.04); g.fill(); }, PAL.kraftL, { lip: 1, shade: 0.9, shadow: 0.8 });
-    P.layer((g) => { g.beginPath(); pR(g, w / 2 - 1.05, h - 0.45, 0.36, 0.07, 0.03); pR(g, w / 2 - 1.05, gh + 0.42, 0.36, 0.07, 0.03); g.fill(); }, PAL.navy, { lip: 1, shadow: 1.2 });
+    P.layer((g) => { g.beginPath(); pR(g, w / 2 - 1.05, h - 0.47, 0.36, 0.1, 0.04); pR(g, w / 2 - 1.05, gh + 0.4, 0.36, 0.1, 0.04); g.fill(); }, PAL.orange, { lip: 1, shadow: 1.2 });
     P.layer((g) => { g.beginPath(); pR(g, -w / 2, 0, lw, h, 0.02); pR(g, w / 2 - lw, 0, lw, h, 0.02); g.fill(); }, PAL.kraftD, { lip: 0.8, shade: 0.5 });
     P.layer((g) => { g.beginPath(); pR(g, -w / 2 - 0.05, h - 0.15, w + 0.1, 0.15, 0.02); g.fill(); }, shade(PAL.kraft, -0.08), { lip: 1, rim: 0.4 });
   };
@@ -355,7 +355,7 @@ export function chair(r) {
     [PAL.kraft, (g) => { g.beginPath(); g.moveTo(-0.78, 2.3); g.quadraticCurveTo(0, 2.85, 0.78, 2.3); g.lineTo(0.74, 2.0); g.quadraticCurveTo(0, 2.38, -0.74, 2.0); g.closePath(); g.fill(); }, { lip: 1, rim: 0.5, shadow: 1 }],
     [PAL.kraftL, (g) => { g.beginPath(); for (const x of [-0.3, 0, 0.3]) pR(g, x - 0.07, 1.2, 0.14, 0.95, 0.04); g.fill(); }, { lip: 1, shadow: 1 }],
     [PAL.kraft, (g) => { g.beginPath(); pR(g, -0.74, 1.08, 1.48, 0.16, 0.05); g.fill(); }, { lip: 1 }],
-    [PAL.teal, (g) => { g.beginPath(); pR(g, -0.82, 0.86, 1.64, 0.3, 0.13); g.fill(); }, { lip: 1, rim: 0.4, shadow: 1.1 }],
+    [PAL.orange, (g) => { g.beginPath(); pR(g, -0.82, 0.86, 1.64, 0.3, 0.13); g.fill(); }, { lip: 1, rim: 0.4, shadow: 1.1 }],
   ]);
 }
 
@@ -407,7 +407,7 @@ export function snakePlant(r) {
 }
 
 export function filingCabinet(r) {
-  const c = '#7f9b95';
+  const c = '#a1a8b3';
   return cutPiece('cabinet', 1.6, 3.4, [
     [shade(c, -0.12), (g) => { g.beginPath(); pR(g, -0.66, 0, 1.32, 2.75, 0.05); g.fill(); }, { rim: 0.6 }],
     [c, (g) => { g.beginPath(); for (let i = 0; i < 3; i++) pR(g, -0.58, 0.12 + i * 0.86, 1.16, 0.76, 0.04); g.fill(); }, { lip: 1, shade: 0.9, shadow: 1 }],

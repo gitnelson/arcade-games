@@ -12,7 +12,7 @@ A book is four pages that run through one workday, from a three-desk morning to 
 
 ## What it trains
 
-Analytical reasoning. Three habits:
+Analytical reasoning. Three habits, each named on a highlighted card on its own page and listed again at the end:
 
 - **Start with the tightest constraint.** One memo usually rules out more than the others. Finding it first makes the rest fall into place.
 - **Combine the facts.** On the later pages, reading the memos one at a time is not enough. The answer only appears when two memos are held together.

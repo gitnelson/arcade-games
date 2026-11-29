@@ -155,9 +155,9 @@ function create(canvas, opts = {}) {
     // the lobby rug
     const rx0 = Lx.lobby[0].x - 2.4, rx1 = Lx.lobby[Lx.n - 1].x + 2.4, rz0 = Lx.lobbyZ0 - 1.3, rz1 = Lx.lobbyZ1 + 1.75;
     const tornRect = (x0, z0, x1, z1, amp) => { x.beginPath(); const P = []; for (let t = 0; t <= 1; t += 0.02) P.push([x0 + (x1 - x0) * t, z0 + (r() - 0.5) * amp]); for (let t = 0; t <= 1; t += 0.04) P.push([x1 + (r() - 0.5) * amp, z0 + (z1 - z0) * t]); for (let t = 1; t >= 0; t -= 0.02) P.push([x0 + (x1 - x0) * t, z1 + (r() - 0.5) * amp]); for (let t = 1; t >= 0; t -= 0.04) P.push([x0 + (r() - 0.5) * amp, z0 + (z1 - z0) * t]); P.forEach(([px, pz], i) => (i ? x.lineTo(X(px), Z(pz)) : x.moveTo(X(px), Z(pz)))); x.closePath(); };
-    x.fillStyle = P2.rgba('#5a3a20', 0.18); tornRect(rx0 + 0.12, rz0 + 0.12, rx1 + 0.18, rz1 + 0.2, 0.08); x.fill();
+    x.fillStyle = P2.rgba('#4a4644', 0.18); tornRect(rx0 + 0.12, rz0 + 0.12, rx1 + 0.18, rz1 + 0.2, 0.08); x.fill();
     x.fillStyle = PAL.teal; tornRect(rx0, rz0, rx1, rz1, 0.08); x.fill();
-    x.fillStyle = PAL.orange; tornRect(rx0 + 0.3, rz0 + 0.3, rx1 - 0.3, rz1 - 0.3, 0.05); x.fill();
+    x.fillStyle = PAL.orange; tornRect(rx0 + 0.42, rz0 + 0.4, rx1 - 0.42, rz1 - 0.4, 0.04); x.fill();
     x.fillStyle = PAL.cream; tornRect(rx0 + 0.62, rz0 + 0.55, rx1 - 0.62, rz1 - 0.55, 0.04); x.fill();
     x.fillStyle = PAL.tealD; tornRect(rx0 + 0.78, rz0 + 0.7, rx1 - 0.78, rz1 - 0.7, 0.04); x.fill();
     x.fillStyle = P2.rgba(PAL.cream, 0.55);
@@ -169,7 +169,7 @@ function create(canvas, opts = {}) {
     x.restore();
     // the torn floor edge: a pale fibrous fringe
     x.strokeStyle = P2.rgba('#fbf1dc', 0.85); x.lineWidth = 0.09 * b.q; x.beginPath(); edge.forEach(([ex, ez], i) => (i ? x.lineTo(X(ex), Z(ez)) : x.moveTo(X(ex), Z(ez)))); x.stroke();
-    x.strokeStyle = P2.rgba('#8a6a48', 0.35); x.lineWidth = 0.04 * b.q; x.beginPath(); edge.forEach(([ex, ez], i) => (i ? x.lineTo(X(ex), Z(ez + 0.08)) : x.moveTo(X(ex), Z(ez + 0.08)))); x.stroke();
+    x.strokeStyle = P2.rgba('#8f877f', 0.35); x.lineWidth = 0.04 * b.q; x.beginPath(); edge.forEach(([ex, ez], i) => (i ? x.lineTo(X(ex), Z(ez + 0.08)) : x.moveTo(X(ex), Z(ez + 0.08)))); x.stroke();
     x.globalCompositeOperation = 'multiply'; x.fillStyle = x.createPattern(E.sheet, 'repeat'); x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
     const out = { c, b }; grounds.set(key, out); return out;
   }

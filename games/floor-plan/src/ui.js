@@ -5,7 +5,7 @@
   var T = FP_THEME, R = FPRules, $ = function (id) { return document.getElementById(id); };
   var MOODS = ["morning", "midday", "golden", "night"];
   var MOOD_NAMES = { morning: "Morning", midday: "Midday", golden: "Late afternoon", night: "Evening" };
-  var STAR = '<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d="M0-1 .29-.4l.66.09-.48.46.12.66L0 .5l-.59.31.12-.66-.48-.46.66-.09z" fill="#D9A441" stroke="#4A3426" stroke-width=".09" stroke-linejoin="round"/></svg>';
+  var STAR = '<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d="M0-1 .29-.4l.66.09-.48.46.12.66L0 .5l-.59.31.12-.66-.48-.46.66-.09z" fill="#FE7C39" stroke="#23262B" stroke-width=".09" stroke-linejoin="round"/></svg>';
   var reduced = false;
   try { reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
@@ -73,8 +73,19 @@
     $("p-label").textContent = "Page " + (S.pageIndex + 1) + " of " + n;
     $("h-page").textContent = MOOD_NAMES[mood];
     $("h-page").hidden = !started;
-    $("teach").hidden = !page.teach;
-    $("teach").textContent = page.teach ? "Which memo rules out the most desks?" : "";
+    var L = lesson();
+    $("habit").hidden = !L; $("habit").classList.remove("done");
+    if (L) {
+      $("hb-label").textContent = "Thinking habit";
+      $("hb-name").textContent = L.habit;
+      $("hb-ask").textContent = L.ask;
+    }
+  }
+  function lesson() { var L = T.lessons || []; return L[Math.min(S.pageIndex, L.length - 1)] || null; }
+  function showNamed(id) {            // lift the memos that name the selected colleague
+    var memos = $("memos").children;
+    for (var i = 0; i < memos.length; i++) memos[i].classList.toggle("named", !!id && !!memos[i].querySelector('.who[data-id="' + id + '"]'));
+    $("memos").classList.toggle("picking", !!id);
   }
   function refresh() {
     $("b-stamp").disabled = busy || solved || !R.canStamp(S);
@@ -87,7 +98,7 @@
   function openPage() {
     page = S.book.pages[S.pageIndex];
     sel = null; solved = false; busy = true; portraits = {};
-    drawHead(); drawStars(0); drawMemos(); say(""); refresh();
+    drawHead(); drawStars(0); drawMemos(); showNamed(null); say(""); refresh();
     sound("rise");
     var mine = page;
     return scene.openPage({ n: page.n, roles: page.roles.slice(), mood: MOODS[S.pageIndex % MOODS.length] }).then(function () {
@@ -96,8 +107,8 @@
     });
   }
   function select(id) {
-    sel = id; scene.select(id);
-    if (id) { sound("pick"); say(roleName(id) + ": pick a desk."); } else say("");
+    sel = id; scene.select(id); showNamed(id);
+    if (id) { sound("pick"); say(roleName(id) + ": pick a desk. The memos that name them are raised."); } else say("");
   }
   function place(id, desk) {
     var before = where(), from = before[id];
@@ -140,7 +151,7 @@
     busy = true; refresh(); drawStars(0);
     wait(350).then(function () {
       sound("wrong"); scene.react("wrong", { ids: ids });
-      say("One memo does not hold. Check who it names.");
+      say("One memo does not hold. " + (T.habitWrong || ""));
       return wait(700);
     }).then(function () {
       if (res.hint) {
@@ -151,13 +162,15 @@
     });
   }
   function win(res) {
-    solved = true; busy = true; clearBroken(); $("teach").hidden = true; refresh();
+    var L = lesson();
+    solved = true; busy = true; clearBroken(); refresh();
+    if (L) { $("habit").classList.add("done"); $("hb-label").textContent = res.stars === 3 ? "Habit practiced" : "Habit to keep working on"; $("hb-ask").textContent = ""; }
     mark(res.stars === 3 ? T.stampClean : T.stampSolved, false);
     wait(450).then(function () {
       sound("solved"); scene.react("solved");
       drawStars(res.stars);
       for (var i = 0; i < res.stars; i++) setTimeout(sound, 250 * i + 200, "star");
-      say(res.stars === 3 ? "Every memo holds, first stamp." : "Every memo holds.");
+      say(res.stars === 3 ? "Every memo holds, first stamp." : "Every memo holds. " + (T.habitWrong || ""));
       return wait(900);
     }).then(function () { busy = false; refresh(); $("b-next").focus(); });
   }
@@ -178,6 +191,11 @@
     $("r-stars").textContent = sum.stars + " of " + sum.maxStars;
     missed.forEach(function (text, i) { if (text) list += "<li>Page " + (i + 1) + ", first stamp broke this memo: <i>" + text + "</i></li>"; });
     $("r-debrief").innerHTML = list || "<li>No memo was broken on a first stamp.</li>";
+    var habits = "";                              // the first three lessons are the habits; a fourth is their recap
+    (T.lessons || []).slice(0, Math.min(3, S.book.pages.length)).forEach(function (L, i) {
+      habits += "<li><b>" + L.habit + ".</b> " + (S.stars[i] === 3 ? "Clean on page " + (i + 1) + "." : "Page " + (i + 1) + " took more than one stamp.") + "</li>";
+    });
+    $("r-habits").innerHTML = habits;
     sound("finale");
     scene.finale({ stars: sum.stars, clean: sum.clean }).then(function () { busy = false; });
     $("b-another").focus();
@@ -244,7 +262,7 @@
   // ---------- theme and boot ----------
   (function theme() {
     var c = T.colors || {}, st = document.documentElement.style;
-    ["accent", "ink", "page", "core", "edge", "surround"].forEach(function (k) { if (c[k]) st.setProperty("--" + k, c[k]); });
+    ["accent", "onAccent", "ink", "page", "core", "edge", "surround"].forEach(function (k) { if (c[k]) st.setProperty("--" + k, c[k]); });
     document.title = T.title; $("title").textContent = T.title; $("l-title").textContent = T.title;
     $("l-kicker").textContent = T.mode === "daily" ? "Today's book" : "A pop-up puzzle book";
     if (T.logo) { $("logo").src = T.logo; $("logo").hidden = false; }

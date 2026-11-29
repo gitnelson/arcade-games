@@ -29,7 +29,8 @@ A book is four pages. Each page is a row of desks between a window and a door (3
 - A wrong stamp flags the first broken memo and wobbles the people it names. Nothing else is revealed.
 - After the second wrong stamp, one colleague is pinned to the right desk.
 - Rank counts clean pages: 4 of 4, 3 of 4, 2 of 4, fewer.
-- Page 1 is the teaching page and shows one question under the memos.
+- Every page shows one thinking habit on an accent-colored card above the memos: tightest memo first, combine two memos, check every memo before stamping, then all three. The card changes to "Habit practiced" or "Habit to keep working on" when the page is solved, a wrong stamp repeats the third habit, and the results screen lists each habit with how its page went.
+- Picking a colleague raises the memos that name them and dims the rest.
 - Keys: 1 to 5 pick a colleague, A to E pick a desk, 0 sends them back, Enter stamps or turns the page.
 
 ## Re-skin without building
@@ -37,12 +38,13 @@ A book is four pages. Each page is a row of desks between a window and a door (3
 Open `dist/floor-plan.html` in a text editor. The config block is at the top of the main script.
 
 - `logo`: paste a `data:image/svg+xml;base64,...` URI to show a logo top left.
-- `colors.accent`: button, stamp ink and memo tabs. Keep it dark enough for cream text.
+- `colors`: the side cards use a tangerine accent, near-black ink, warm near-white paper and cool gray edges. `onAccent` is the text color on the accent.
+- `lessons`: the habit and question shown on each page. `habitWrong`: the line shown after a wrong stamp.
 - `mode`: `"daily"` gives everyone the same book on a given date. `"random"` deals a new one each load.
 - `pages`: pages per book.
 - `volume`, `musicOn`.
 
-The paper office has its own palette in `src/scene/palette.js`. Changing it needs a rebuild.
+The paper office has its own palette in `src/scene/palette.js`, already washed to the same scheme (cool grays, one tangerine accent, charcoal night). Changing it needs a rebuild.
 
 ## Rebuild
 
@@ -88,7 +90,7 @@ Runtime synthesis, measured through an offline render of the real output chain a
 - A real phone, touch input with a finger, Safari. Without canvas filter support the scene draws with no blur and no color grade (simulated only).
 - A laptop without a GPU. Simulated frame rate only.
 - A firm laptop, and opening through a SharePoint link.
-- A first play by someone who has not seen it, including whether the teaching question on page 1 is enough.
+- A first play by someone who has not seen it, including whether the habit cards teach enough.
 
 ## First tasks on the work machine
 

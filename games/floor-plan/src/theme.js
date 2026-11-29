@@ -9,9 +9,19 @@ var FP_THEME = {
   volume: 0.7,                    // overall loudness, 0 to 1
   musicOn: true,                  // the quiet music bed; the Sound button mutes everything
   colors: {
-    accent: "#B4481C",            // primary button, stamp ink, memo tabs (keep it dark enough for cream text)
-    ink: "#4A3426", page: "#EFE0C2", core: "#FBF6EA", edge: "#D9C49C", surround: "#2A1A12"
+    accent: "#FD5108",            // primary button, habit card, stamp ink, memo keylines
+    onAccent: "#1B1D21",          // text on the accent color
+    ink: "#23262B", page: "#FBF3EC", core: "#FFFAF5", edge: "#CBD1D6", surround: "#23262B"
   },
+  // The thinking habit shown above the memos, one per page (later pages reuse the last one).
+  // "habit" is the highlighted line, "ask" is the question under it.
+  lessons: [
+    { habit: "Start with the tightest memo", ask: "Which memo rules out the most desks?" },
+    { habit: "Combine two memos", ask: "Which two memos name the same colleague?" },
+    { habit: "Check every memo before you stamp", ask: "Does your plan hold against each memo in turn?" },
+    { habit: "Use all three habits", ask: "Tightest memo first, combine, then check them all." }
+  ],
+  habitWrong: "Check every memo before you stamp.",        // shown after a wrong stamp
   stampClean: "Clean page",       // stamped when a page is solved on the first try
   stampSolved: "Solved",
   stampWrong: "Not yet"
