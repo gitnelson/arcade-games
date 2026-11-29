@@ -6,5 +6,8 @@
     "setup": "node scripts/setup-tools.mjs",
     "build": "node scripts/run.mjs build",
     "check": "node scripts/run.mjs check"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

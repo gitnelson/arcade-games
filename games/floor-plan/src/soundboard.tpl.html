@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Floor Plan soundboard</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 16px 60px; background: #efe6d3; color: #3d3226; font: 16px/1.45 Georgia, "Times New Roman", serif; }
+main { max-width: 760px; margin: 0 auto; }
+h1 { margin: 0 0 4px; font-size: 28px; font-weight: 700; }
+h2 { margin: 28px 0 8px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #8a6a43; font-family: "Helvetica Neue", Arial, sans-serif; }
+p { margin: 4px 0 12px; color: #6b5a45; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+button { font: inherit; color: #3d3226; cursor: pointer; padding: 12px 14px; border-radius: 6px; border: 1px solid #b59a72; background: #f8f1e2; text-align: left; box-shadow: 0 2px 0 #cdb892; }
+button b { display: block; font-size: 16px; }
+button small { display: block; font-size: 13px; color: #7a6850; }
+button:hover { background: #fffaf0; }
+button:active { transform: translateY(2px); box-shadow: none; }
+button:focus-visible { outline: 3px solid #6f8f9c; outline-offset: 2px; }
+button.on { background: #d9c7a1; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; border: 1px solid #b59a72; border-radius: 6px; background: #f8f1e2; }
+.bar label { display: flex; align-items: center; gap: 8px; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+.bar button { padding: 8px 14px; }
+input[type=range] { width: 180px; }
+#status { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 13px; color: #7a6850; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Floor Plan soundboard</h1>
+  <p>Soft paper sounds and a quiet music bed. Press any button once to wake the audio, then audition freely.</p>
+  <div class="bar">
+    <button id="music" type="button">Music: off</button>
+    <label>Volume <input id="vol" type="range" min="0" max="100" value="70"> <span id="volv">70</span></label>
+    <button id="mute" type="button">Mute: off</button>
+  </div>
+  <div id="status"></div>
+
+  <h2>Pages</h2>
+  <div class="grid" id="g-pages"></div>
+  <h2>Figures</h2>
+  <div class="grid" id="g-figs"></div>
+  <h2>Stamp and result</h2>
+  <div class="grid" id="g-result"></div>
+  <h2>Interface</h2>
+  <div class="grid" id="g-ui"></div>
+</main>
+<script>
+/*inline:src/sound.js*/
+</script>
+<script>
+(function () {
+  var groups = {
+    'g-pages': [['rise', 'A page of cards folding up'], ['fold', 'The page folding flat'], ['pageTurn', 'Turning to the next page']],
+    'g-figs': [['pick', 'Lifting a paper figure'], ['place', 'Figure set on a desk'], ['swap', 'Two figures trade desks'], ['lobby', 'Figure sent back']],
+    'g-result': [['stamp', 'Rubber stamp on paper'], ['wrong', 'Soft double knock'], ['solved', 'Small warm rising motif'], ['star', 'One star tick'], ['star3', 'Three stars, 0.25 s apart'], ['hint', 'Paperclip tick'], ['finale', 'Solved motif, extended']],
+    'g-ui': [['tap', 'Button tap']]
+  };
+  var status = document.getElementById('status');
+  function wake() { FPSound.init(); }
+  Object.keys(groups).forEach(function (id) {
+    var box = document.getElementById(id);
+    groups[id].forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<b></b><small></small>';
+      b.firstChild.textContent = it[0] === 'star3' ? 'star x3' : it[0];
+      b.lastChild.textContent = it[1];
+      b.addEventListener('click', function () {
+        wake();
+        if (it[0] === 'star3') { FPSound.play('star'); setTimeout(function () { FPSound.play('star'); }, 250); setTimeout(function () { FPSound.play('star'); }, 500); }
+        else FPSound.play(it[0]);
+        status.textContent = 'Played ' + b.firstChild.textContent;
+      });
+      box.appendChild(b);
+    });
+  });
+  var musicOn = false, muted = false;
+  var mb = document.getElementById('music'), mu = document.getElementById('mute'), vol = document.getElementById('vol'), vv = document.getElementById('volv');
+  mb.addEventListener('click', function () {
+    wake(); musicOn = !musicOn; FPSound.music(musicOn);
+    mb.textContent = 'Music: ' + (musicOn ? 'on' : 'off'); mb.className = musicOn ? 'on' : '';
+  });
+  mu.addEventListener('click', function () {
+    wake(); muted = !muted; FPSound.setMuted(muted);
+    mu.textContent = 'Mute: ' + (muted ? 'on' : 'off'); mu.className = muted ? 'on' : '';
+  });
+  vol.addEventListener('input', function () { vv.textContent = vol.value; FPSound.setVolume(vol.value / 100); });
+  FPSound.setVolume(0.7);
+})();
+</script>
+</body>
+</html>

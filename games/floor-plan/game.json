@@ -1,0 +1,9 @@
+{
+  "title": "Floor Plan",
+  "prebuild": ["scripts/bundle.mjs"],
+  "pages": [
+    ["src/game.tpl.html", "dist/floor-plan.html"],
+    ["src/soundboard.tpl.html", "dist/soundboard.html"]
+  ],
+  "checks": ["scripts/validate.mjs", "scripts/simulate.mjs"]
+}

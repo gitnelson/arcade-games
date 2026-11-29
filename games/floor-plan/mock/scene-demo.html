@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floor Plan scene demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1a12; color: #4a3426; font: 14px/1.35 "Trebuchet MS", "Segoe UI", sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #c { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  #panel { position: absolute; right: 0; top: 0; bottom: 0; width: 30%; box-sizing: border-box; padding: 12px; overflow: auto;
+    background: rgba(239, 224, 194, 0.93); border-left: 2px solid #d9c49c; }
+  #panel h2 { margin: 6px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+  #panel button, #panel select { margin: 2px 2px 2px 0; font: inherit; padding: 5px 8px; background: #fbf6ea; border: 1px solid #b4481c; color: #4a3426; border-radius: 4px; cursor: pointer; }
+  #log { font-size: 12px; white-space: pre-wrap; margin-top: 6px; }
+  @media (max-aspect-ratio: 1/1) {
+    #c { height: 52%; }
+    #panel { top: 52%; width: 100%; border-left: 0; border-top: 2px solid #d9c49c; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="panel">
+    <h2>Page</h2>
+    <button data-open="3">3 desks</button><button data-open="4">4 desks</button><button data-open="5">5 desks</button>
+    <select id="mood"><option>morning</option><option>midday</option><option>golden</option><option>night</option></select>
+    <button id="close">Close page</button><button id="finale">Finale</button>
+    <h2>Figures</h2>
+    <select id="who"></select>
+    <select id="desk"><option value="-1">lobby</option></select>
+    <button id="move">Move</button><button id="seat">Seat all</button><button id="sel">Select</button><button id="unsel">Deselect</button><button id="pin">Pin</button>
+    <h2>React</h2>
+    <button id="wrong">Wrong</button><button id="solved">Solved</button>
+    <div id="log"></div>
+  </div>
+</div>
+<script src="../src/gen/scene.bundle.js"></script>
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var canvas = document.getElementById('c'), logEl = document.getElementById('log');
+  var scene = FPScene.create(canvas, { reducedMotion: Q.has('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches, effects: !Q.has('nofx') });
+  var ALL = ['partner', 'director', 'manager', 'senior', 'associate', 'analyst'];
+  var roles = [], n = 3, selected = null;
+  function log(s) { logEl.textContent = s + '\n' + logEl.textContent.slice(0, 600); }
+  function open(k) {
+    n = k; roles = ALL.slice(0, k);
+    if (k === 4) roles = ['director', 'senior', 'associate', 'analyst'];
+    var who = document.getElementById('who'), desk = document.getElementById('desk');
+    who.innerHTML = roles.map(function (r) { return '<option>' + r + '</option>'; }).join('');
+    desk.innerHTML = '<option value="-1">lobby</option>' + roles.map(function (_, i) { return '<option value="' + i + '">desk ' + 'ABCDE'[i] + '</option>'; }).join('');
+    var t0 = performance.now();
+    scene.openPage({ n: k, roles: roles, mood: document.getElementById('mood').value }).then(function () { log('page open in ' + Math.round(performance.now() - t0) + ' ms (build ' + window.__fpScene.buildMs + ' ms)'); });
+  }
+  document.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { open(+b.dataset.open); }; });
+  document.getElementById('mood').onchange = function () { open(n); };
+  document.getElementById('close').onclick = function () { scene.closePage().then(function () { log('closed'); }); };
+  document.getElementById('finale').onclick = function () { scene.finale({ stars: 10, clean: 3 }).then(function () { log('finale up'); }); };
+  document.getElementById('move').onclick = function () { var id = document.getElementById('who').value; scene.move(id, +document.getElementById('desk').value).then(function () { log('moved ' + id); }); };
+  document.getElementById('seat').onclick = function () { roles.forEach(function (r, i) { scene.move(r, i); }); };
+  document.getElementById('sel').onclick = function () { selected = document.getElementById('who').value; scene.select(selected); };
+  document.getElementById('unsel').onclick = function () { selected = null; scene.select(null); };
+  document.getElementById('pin').onclick = function () { scene.pin(document.getElementById('who').value); };
+  document.getElementById('wrong').onclick = function () { scene.react('wrong', { ids: roles.slice(0, 2) }).then(function () { log('wrong done'); }); };
+  document.getElementById('solved').onclick = function () { scene.react('solved').then(function () { log('solved done'); }); };
+  canvas.addEventListener('pointerdown', function (e) {
+    var h = scene.hit(e.clientX, e.clientY);
+    log('hit ' + JSON.stringify(h));
+    if (!h) { scene.focus(null); return; }
+    scene.focus(h.kind === 'figure' ? { kind: 'figure', id: h.id } : h);
+    if (h.kind === 'figure') { selected = h.id; scene.select(h.id); }
+    else if (selected && h.kind === 'desk') { scene.move(selected, h.desk); scene.select(null); selected = null; }
+    else if (selected && h.kind === 'lobby') { scene.move(selected, -1); scene.select(null); selected = null; }
+  });
+  addEventListener('resize', function () { scene.resize(); });
+  open(+(Q.get('n') || 3));
+  window.__demo = { scene: scene, open: open, roles: function () { return roles; } };
+})();
+</script>
+</body>
+</html>
