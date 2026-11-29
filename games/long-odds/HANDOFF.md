@@ -18,6 +18,8 @@ Paths are inside `games/long-odds/` unless they start with `shared/` or `scripts
 | `src/rules.js` | All game rules. No DOM. Hands and risks, the dealer, grading, deck tier, drafts, the reserve and early knockout, finale, ranks, modes. |
 | `src/ui.js`, `src/game.css`, `src/game.tpl.html` | Screen, effects and input. |
 | `art/webp/` | The 25 paintings at the size the game uses: board, lead, three of the rival, 12 risks and 8 moves. |
+| `art/boards/` | Alternate board paintings, not packed into the page: `board-war-room` (the one the game ships with), `board-conference`, `board-conference-no-logo` and `board-cubicle`. See "Swap the board". |
+| `scripts/swap-board.mjs` | Puts one of the alternate boards into the built page without a rebuild. |
 | `audio/kit.cx.js`, `audio/music.cx.js` | Sound effects and music as code (chirp). |
 | `scripts/validate.mjs`, `scripts/simulate.mjs` | Validator (banks, dealer, the grade against an independent brute force on real game states) and bot simulation (bots, rank bars, early knockouts, rollout check of the graded call). |
 | `scripts/build-art.mjs` | Packs `art/webp/` into the page. Runs as part of the build. |
@@ -39,6 +41,32 @@ Open `games/long-odds/dist/long-odds.html` in a text editor. The first `<script>
 - `volume`: overall loudness, 0 to 1. It ships at 0.7.
 
 The paintings are baked in. To change one, replace its file in `art/webp/` (same name, WebP) and rebuild.
+
+## Swap the board
+
+The board is the painting behind the cards. Four are in `art/boards/`. Two of them carry the firm's logo: `board-conference` (painted on the table) and `board-cubicle` (on the phone screen and a framed certificate).
+
+Without a rebuild (needs only Node), from the repo root:
+
+```
+node games/long-odds/scripts/swap-board.mjs board-conference
+```
+
+That changes `dist/long-odds.html` in place. Add an output path as a second argument to write a copy and leave the built page alone. `board-war-room` puts the original back.
+
+To make it stick through rebuilds, also copy the board over the packed one, then build:
+
+```
+cp games/long-odds/art/boards/board-conference.webp games/long-odds/art/webp/board.webp
+npm run build -- long-odds
+```
+
+Known about the new boards:
+
+- The cards float over them. They need work to look set into the scene; that is not done.
+- On the conference table the logo sits under the hint bar and the bottom of the risk cards at 1366x768, so it is partly hidden in play. On a tall phone screen the board is cropped to fill, which enlarges the logo until it runs off the left edge.
+- They were generated at 1376 pixels wide and enlarged to 1920, so they are a little softer than the original.
+- The scenes are AI-generated. The logo was placed from the firm's own logo file, not drawn by the image tool. No brand or legal review.
 
 ## Rebuild
 
