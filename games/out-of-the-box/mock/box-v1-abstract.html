@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Out of the Box (mock)</title>
+<style>
+[hidden] { display: none !important; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; color: #f4ece2; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+#stage { position: fixed; inset: 0; overflow: hidden; --s: min(46vh, 78vw); --acc: #FD5108; touch-action: none;
+  background: #0b0d10 url(../art/webp/bg.webp) center 62% / cover no-repeat; }
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(4,8,12,.72) 100%); }
+#stage.shake { animation: shake .38s linear; }
+@keyframes shake { 0%,100% { transform: none; } 15% { transform: translate(-9px,5px); } 30% { transform: translate(8px,-6px); }
+  45% { transform: translate(-6px,-4px); } 60% { transform: translate(6px,5px); } 80% { transform: translate(-3px,2px); } }
+#flash { position: absolute; inset: 0; background: #ffd9b0; opacity: 0; pointer-events: none; z-index: 30; }
+#flash.on { animation: flash .45s ease-out; }
+@keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 25; }
+
+/* ---------- box ---------- */
+#scene { position: absolute; left: 50%; top: 52%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  perspective: calc(var(--s) * 3.6); perspective-origin: 50% 20%; z-index: 5; }
+#ground { position: absolute; left: 50%; top: 52%; width: calc(var(--s) * 1.7); height: calc(var(--s) * .5);
+  margin: calc(var(--s) * .34) 0 0 calc(var(--s) * -.85); border-radius: 50%; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse, rgba(0,0,0,.82) 0%, rgba(0,0,0,.5) 42%, transparent 70%); }
+#beam { position: absolute; left: 50%; top: 52%; width: calc(var(--s) * 1.5); height: 120vh; z-index: 6; pointer-events: none; opacity: 0;
+  margin: calc(-120vh - var(--s) * .34) 0 0 calc(var(--s) * -.75); transition: opacity 1s;
+  background: linear-gradient(to top, rgba(255,170,80,.75), rgba(253,81,8,.18) 45%, transparent 85%);
+  clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); filter: blur(10px); mix-blend-mode: screen; }
+#beam.on { opacity: 1; }
+#cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  --ry: 0deg; font-size: calc(var(--s) / 100); }
+/* The turn is applied to each face, not to #cube: Chrome cannot hit-test children of a parent that is edge-on. */
+.face, .topwrap { transition: transform .75s cubic-bezier(.2,.85,.25,1); }
+#cube.wob { animation: wob .5s; }
+.face { position: absolute; inset: 0; background: #0b0a09 url(../art/webp/face.webp) center / cover; backface-visibility: hidden; overflow: hidden; }
+.f0 { transform: rotateX(-13deg) rotateY(var(--ry)) translateZ(50em); } .f1 { transform: rotateX(-13deg) rotateY(calc(var(--ry) + 90deg)) translateZ(50em); }
+.f2 { transform: rotateX(-13deg) rotateY(calc(var(--ry) + 180deg)) translateZ(50em); } .f3 { transform: rotateX(-13deg) rotateY(calc(var(--ry) - 90deg)) translateZ(50em); }
+.shade { position: absolute; inset: 0; background: #020406; opacity: 0; transition: opacity .7s; pointer-events: none; z-index: 9; }
+.topwrap { position: absolute; inset: 0; transform: rotateX(-13deg) rotateY(var(--ry)) rotateX(90deg) translateZ(50em); transform-style: preserve-3d; }
+.lid { position: absolute; inset: 0; background: url(../art/webp/lid.webp) center / cover; transform-origin: 50% 0;
+  transition: transform 1.3s cubic-bezier(.3,1.4,.4,1); backface-visibility: visible; }
+.lid.open { transform: rotateX(112deg); transition-delay: .9s; }
+#cube.spin .face, #cube.spin .topwrap { transition-duration: 1.4s; }
+.cavity { position: absolute; inset: 3em; transform: translateZ(-2em); background: radial-gradient(circle, #ffe2b8 0%, #FD5108 28%, #3a1204 62%, #050302 100%); opacity: 0; transition: opacity .6s .3s; }
+.lid.open + .cavity { opacity: 1; }
+
+/* shared metal */
+.brass { background: linear-gradient(135deg, #f1d08a 0%, #b98a3c 32%, #7a5520 55%, #d6ae62 78%, #8a6428 100%); box-shadow: inset 0 0 0 .5em rgba(40,24,6,.55), 0 .6em 1.4em rgba(0,0,0,.7), inset 0 .5em .6em rgba(255,240,200,.35); }
+.well { background: radial-gradient(circle at 40% 30%, #1b1611, #050403 75%); box-shadow: inset 0 .8em 1.6em #000, inset 0 0 0 .4em rgba(0,0,0,.6); }
+.hot { position: absolute; }
+.pulse { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { filter: none; } 50% { filter: brightness(1.7) drop-shadow(0 0 1.6em #FD5108); } }
+svg.sym { width: 100%; height: 100%; display: block; }
+
+/* lock 1, front */
+.tum { width: 22em; height: 22em; border-radius: 50%; top: 20%; display: grid; place-items: center; }
+.tum i { width: 15.5em; height: 15.5em; border-radius: 50%; display: block; padding: 2.6em; }
+.tum.spin i { animation: tspin .22s ease-out; }
+@keyframes tspin { from { transform: rotate(-70deg) scale(.6); opacity: .3; } }
+.bay { left: 20%; top: 56%; width: 60%; height: 25%; border-radius: 1.2em; overflow: hidden; }
+.drawer { position: absolute; inset: 0; border-radius: 1.2em; transition: transform .8s cubic-bezier(.3,1.3,.5,1); display: grid; place-items: center; }
+.drawer::after { content: ""; width: 34%; height: 2.6em; border-radius: 2em; background: linear-gradient(#3a2608, #16100a); box-shadow: 0 .3em .3em rgba(255,235,190,.4); }
+.bay.open .drawer { transform: translateY(104%); }
+.weight { left: 50%; top: 50%; width: 15em; height: 15em; margin: -7.5em 0 0 -7.5em; border-radius: 50%; opacity: 0; transition: opacity .3s .5s; }
+.bay.open .weight { opacity: 1; }
+.orb { border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff1c4 0%, #e0b55e 22%, #a3742a 55%, #4f3410 100%); box-shadow: 0 0 2em rgba(253,81,8,.7), inset 0 -1em 1.4em rgba(0,0,0,.45); }
+
+/* clue, back */
+.win { left: 14%; top: 24%; width: 72%; height: 26%; border-radius: 1.2em; display: flex; justify-content: space-around; align-items: center; padding: 0 2em; }
+.win span { width: 15em; height: 15em; }
+.shut { left: 12%; top: 22%; width: 76%; height: 30%; border-radius: 1.2em; transition: transform .7s cubic-bezier(.3,1.2,.5,1);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.6em; }
+.shut b { display: block; width: 50%; height: 1.5em; border-radius: 1em; background: linear-gradient(#3a2608, #1b1208); box-shadow: 0 .3em .2em rgba(255,235,190,.35); }
+.shut.open { transform: translateY(112%); }
+
+/* lock 2, right */
+.sock { left: 50%; top: 50%; width: 40em; height: 40em; margin: -20em 0 0 -20em; border-radius: 50%; display: grid; place-items: center; }
+.sock .well { width: 30em; height: 30em; border-radius: 50%; padding: 3em; }
+.sock svg { transition: transform 1s cubic-bezier(.4,1.5,.5,1); }
+.sock.done svg { transform: rotate(135deg); filter: drop-shadow(0 0 2em #FD5108); }
+
+/* lock 3, left */
+.doors { position: absolute; left: 13%; top: 17%; width: 74%; height: 66%; pointer-events: none; }
+.door { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform .9s cubic-bezier(.5,0,.3,1); border-radius: .8em; }
+.door.l { left: 0; transform-origin: 0 50%; } .door.r { right: 0; transform-origin: 100% 50%; }
+.doors.open .door { transform: scaleX(.05); }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lamp { width: 17em; height: 17em; margin: -8.5em 0 0 -8.5em; top: 33%; border-radius: 50%; display: grid; place-items: center; }
+.lamp i { width: 11.5em; height: 11.5em; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3b3027, #0c0a08 75%); transition: all .25s; }
+.lamp.on i { background: radial-gradient(circle at 40% 30%, #fff6dc, #ffb057 35%, #FD5108 80%); box-shadow: 0 0 3em 1em rgba(253,81,8,.8); }
+.btn3 { width: 17em; height: 10em; margin: -5em 0 0 -8.5em; top: 72%; border-radius: 1.4em; transition: transform .08s; }
+.btn3:active { transform: translateY(.6em) scale(.96); }
+
+/* ---------- HUD ---------- */
+.hud { position: absolute; z-index: 20; }
+#top { left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; }
+#pips { display: flex; gap: 10px; }
+#pips i { width: 34px; height: 12px; transform: skewX(-20deg); background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); transition: all .3s; }
+#pips i.on { background: var(--acc); border-color: #ffb480; box-shadow: 0 0 14px var(--acc); }
+#clock { font: 700 22px/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+#mute { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; background: rgba(0,0,0,.35); }
+.turn { top: 52%; width: 64px; height: 64px; margin-top: -32px; border-radius: 50%; background: rgba(8,10,14,.6); border: 2px solid rgba(255,200,140,.5); display: grid; place-items: center; }
+.turn svg { width: 26px; height: 26px; }
+#tl { left: max(12px, calc(50% - var(--s) * .5 - 150px)); } #tr { right: max(12px, calc(50% - var(--s) * .5 - 150px)); }
+#tray { left: 50%; bottom: 96px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 40px; background: rgba(8,10,14,.75); border: 2px solid rgba(255,200,140,.55); font-size: 15px; }
+#tray span.ic { width: 46px; height: 46px; display: block; }
+#prompt { left: 0; right: 0; bottom: 0; padding: 18px 20px 22px; text-align: center; font: 400 19px/1.35 Georgia, serif; min-height: 84px;
+  background: linear-gradient(transparent, rgba(4,6,9,.92) 45%); display: grid; place-items: center; }
+#prompt.nudge { color: #ffc79a; }
+#slam { left: 0; right: 0; top: 16%; text-align: center; font: 900 clamp(44px, 9vw, 120px)/1 "Helvetica Neue", Arial, sans-serif; font-style: italic; letter-spacing: -.02em;
+  color: #fff; text-shadow: 0 0 30px var(--acc), 6px 6px 0 var(--acc); pointer-events: none; opacity: 0; }
+#slam.on { animation: slam 1.1s cubic-bezier(.2,1.6,.4,1); }
+@keyframes slam { 0% { opacity: 0; transform: scale(2.6) rotate(-8deg); } 18% { opacity: 1; transform: scale(1) rotate(-4deg); } 75% { opacity: 1; transform: scale(1.04) rotate(-4deg); } 100% { opacity: 0; transform: scale(1.1) rotate(-4deg) translateY(-30px); } }
+
+/* overlays */
+.over { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4,6,9,.86); padding: 20px; text-align: center; }
+.panel { max-width: 560px; }
+.panel h1 { font: 900 clamp(40px, 8vw, 76px)/.95 "Helvetica Neue", Arial, sans-serif; font-style: italic; margin: 0 0 14px; text-shadow: 5px 5px 0 var(--acc); }
+.panel p { font: 400 19px/1.45 Georgia, serif; margin: 0 0 12px; color: #e9dfd2; }
+.panel small { display: block; color: #a9b0b8; font-size: 13px; margin: 14px 0 0; }
+.cta { display: inline-block; margin-top: 18px; padding: 16px 34px; font: 800 20px/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; color: #1b1d21; background: var(--acc);
+  transform: skewX(-12deg); box-shadow: 6px 6px 0 #fff; }
+.cta:active { transform: skewX(-12deg) translate(3px,3px); box-shadow: 3px 3px 0 #fff; }
+#big:focus-visible { outline: none; }
+#big { width: min(46vmin, 320px); height: min(46vmin, 320px); margin: 0 auto 18px; position: relative; display: block; }
+#big .orb, #big svg { position: absolute; inset: 14%; width: 72%; height: 72%; transition: transform .9s cubic-bezier(.4,1.5,.5,1), opacity .5s; }
+#big svg { inset: 0; width: 100%; height: 100%; transform: scale(.2) rotate(-180deg); opacity: 0; }
+#big.key svg { transform: none; opacity: 1; } #big.key .orb { transform: scale(.42); }
+.learn { text-align: left; margin: 16px 0 0; padding: 0; list-style: none; }
+.learn li { font: 400 16px/1.4 Georgia, serif; padding: 10px 0 10px 16px; border-left: 3px solid var(--acc); margin-bottom: 8px; color: #e9dfd2; }
+.learn b { display: block; font: 700 12px/1.3 "Helvetica Neue", Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #ffb480; }
+
+@media (max-width: 640px) { .turn { top: auto; bottom: 150px; margin: 0; width: 56px; height: 56px; } #tl { left: 14px; } #tr { right: 14px; }
+  #prompt { font-size: 17px; } #scene, #ground, #beam { top: 46%; } #tray { bottom: 156px; } }
+@media (prefers-reduced-motion: reduce) { #stage.shake, #flash.on, .pulse { animation: none; } .face, .topwrap, .lid { transition-duration: .01s; } }
+</style>
+</head>
+<body>
+<script>
+// ======================= BRAND AND TEXT CONFIG: edit this block to re-skin =======================
+var OB_THEME = {
+  title: "Out of the Box",
+  accent: "#FD5108",
+  flash: true,                    // screen flash and shake when a lock opens
+  hintAfter: 15,                  // seconds without progress before the bottom line gives a hint
+  strongAfter: 40,                // seconds without progress before a stronger hint, and the control glows
+  praise: ["Nice!", "Good catch!", "Oh yeah!"],
+  winWord: "Out of the box!",
+  // Debrief shown after the box opens, one per lock.
+  learn: [
+    ["Lock 1", "The answer was on another face. The number you need is often in a different document."],
+    ["Lock 2", "The key was inside something you already held. Ask what else a thing can do."],
+    ["Lock 3", "One press changed two lamps. Map what is connected before you act."]
+  ]
+};
+// ==================================== END OF CONFIG BLOCK ========================================
+</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="en" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb37a"/><stop offset=".45" stop-color="#FD5108"/><stop offset="1" stop-color="#a02c00"/></linearGradient>
+  <linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset=".4" stop-color="#b98a3c"/><stop offset=".65" stop-color="#7a5520"/><stop offset="1" stop-color="#d9b46a"/></linearGradient>
+</defs></svg>
+
+<div id="stage">
+  <div id="ground"></div>
+  <div id="beam"></div>
+  <div id="scene"><div id="cube">
+    <div class="face f0" data-f="0">
+      <button class="hot tum brass" style="left:8%"  data-t="0" aria-label="Tumbler 1"><i class="well"></i></button>
+      <button class="hot tum brass" style="left:39%" data-t="1" aria-label="Tumbler 2"><i class="well"></i></button>
+      <button class="hot tum brass" style="left:70%" data-t="2" aria-label="Tumbler 3"><i class="well"></i></button>
+      <div class="hot bay well" id="bay"><button class="hot weight orb" id="weight" aria-label="Take the brass weight"></button><div class="drawer brass"></div></div>
+      <div class="shade"></div>
+    </div>
+    <div class="face f1" data-f="1">
+      <button class="hot sock brass" id="sock" aria-label="Star-shaped socket"><span class="well"><svg class="sym" viewBox="0 0 100 100"><path id="sockstar" d="M50 4 62 38 96 50 62 62 50 96 38 62 4 50 38 38Z" fill="#000" stroke="#3a2608" stroke-width="2"/></svg></span></button>
+      <div class="shade"></div>
+    </div>
+    <div class="face f2" data-f="2">
+      <div class="hot win well" id="clue"><span></span><span></span><span></span></div>
+      <button class="hot shut brass" id="shut" aria-label="Sliding plate"><b></b><b></b><b></b></button>
+      <div class="shade"></div>
+    </div>
+    <div class="face f3" data-f="3">
+      <svg class="wires" viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="none" stroke="#d9b46a" stroke-width="1.6" stroke-linecap="round">
+          <path d="M26 66V33"/><path d="M26 58 50 46V33"/><path d="M50 66V33"/><path d="M50 58 74 46V33"/><path d="M74 66V33"/>
+        </g></svg>
+      <button class="hot lamp brass" style="left:26%" data-l="0" tabindex="-1" aria-label="Lamp 1"><i></i></button>
+      <button class="hot lamp brass" style="left:50%" data-l="1" tabindex="-1" aria-label="Lamp 2"><i></i></button>
+      <button class="hot lamp brass" style="left:74%" data-l="2" tabindex="-1" aria-label="Lamp 3"><i></i></button>
+      <button class="hot btn3 brass" style="left:26%" data-b="0" aria-label="Button 1"></button>
+      <button class="hot btn3 brass" style="left:50%" data-b="1" aria-label="Button 2"></button>
+      <button class="hot btn3 brass" style="left:74%" data-b="2" aria-label="Button 3"></button>
+      <div class="doors" id="doors"><div class="door l brass"></div><div class="door r brass"></div></div>
+      <div class="shade"></div>
+    </div>
+    <div class="topwrap"><div class="lid" id="lid"></div><div class="cavity"></div></div>
+  </div></div>
+
+  <canvas id="fx"></canvas>
+  <div id="flash"></div>
+
+  <div class="hud" id="top"><div id="pips"><i></i><i></i><i></i></div><div id="clock">0:00</div><button id="mute">Sound on</button></div>
+  <button class="hud turn" id="tl" aria-label="Turn the box left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="#ffd2a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="hud turn" id="tr" aria-label="Turn the box right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="#ffd2a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="hud" id="tray" hidden><span class="ic" id="trayic"></span><span id="trayname"></span></button>
+  <div class="hud" id="slam"></div>
+  <div class="hud" id="prompt" aria-live="polite"></div>
+
+  <div class="over" id="start"><div class="panel">
+    <h1 id="ttl"></h1>
+    <p>One box. Three locks. No instructions.</p>
+    <p>Turn it, look closely, and use what you find.</p>
+    <button class="cta" id="go">Open it</button>
+    <small>Drag or use the arrow keys to turn the box. This game flashes and shakes when a lock opens.</small>
+  </div></div>
+  <div class="over" id="inspect" hidden><div class="panel">
+    <button id="big" aria-label="Turn the object over"><span class="orb"></span>
+      <svg viewBox="0 0 100 100"><path d="M50 4 62 38 96 50 62 62 50 96 38 62 4 50 38 38Z" fill="url(#br)" stroke="#3a2608" stroke-width="1.5"/></svg></button>
+    <p id="insp"></p>
+    <button class="cta" id="back">Back to the box</button>
+  </div></div>
+  <div class="over" id="win" hidden><div class="panel">
+    <h1 id="winw"></h1>
+    <p id="wint"></p>
+    <ul class="learn" id="learn"></ul>
+    <button class="cta" id="again">New box</button>
+  </div></div>
+</div>
+
+<script>
+(function () {
+  var T = OB_THEME, $ = function (id) { return document.getElementById(id); };
+  var stage = $("stage"), cube = $("cube");
+  stage.style.setProperty("--acc", T.accent);
+  $("ttl").textContent = T.title;
+
+  var SHAPES = [
+    '<circle cx="50" cy="50" r="32"/>',
+    '<path d="M50 14 88 80H12Z"/>',
+    '<rect x="20" y="20" width="60" height="60"/>',
+    '<path d="M50 8 90 50 50 92 10 50Z"/>'
+  ];
+  var NAMES = ["circle", "triangle", "square", "diamond"];
+  function sym(i) { return '<svg class="sym" viewBox="0 0 100 100" fill="url(#en)" stroke="#f6dc9c" stroke-width="3" stroke-linejoin="round">' + SHAPES[i] + "</svg>"; }
+  var LINKS = [[0, 1], [1, 2], [2]];           // lock 3: which lamps each button flips
+
+  var G, turn = 0, started = false, t0 = 0, lastProg = 0, flashMsg = null, flashUntil = 0;
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function reset() {
+    var code = [rnd(4), rnd(4), rnd(4)], dials;
+    do { dials = [rnd(4), rnd(4), rnd(4)]; } while (dials.join() === code.join());
+    G = { code: code, dials: dials, shut: false, l1: false, item: null, taken: false, l2: false, lamps: rnd(2) ? [false, true, false] : [false, false, false], won: false };
+  }
+  function facing() { return ((turn % 4) + 4) % 4; }
+  function stageOf() { return !G.shut ? "find" : !G.l1 ? "enter" : !G.taken ? "take" : G.item === "weight" ? "inspect" : !G.l2 ? "key" : "lamps"; }
+  var TARGET = { find: 2, enter: 0, take: 0, inspect: -1, key: 1, lamps: 3 };
+
+  // ---------- text ----------
+  // The bottom line never names the next action. Level 0 describes the face in view, level 1 is a
+  // hint, level 2 is a stronger hint and the only level that makes a control glow.
+  function promptText(level) {
+    var s = stageOf(), f = facing();
+    if (G.won) return "";
+    if (level === 2) return { find: "Grip lines are made for fingers.", enter: "Three shapes in a row. Three tumblers in a row.", take: "The drawer did not open for nothing.",
+      inspect: "Things with a seam tend to come apart.", key: "A star wants a star-shaped home.", lamps: "Which button reaches a dark lamp without touching a lit one?" }[s];
+    if (level === 1) return { find: "Whoever built this left the order somewhere.", enter: "You have seen that row of three before.", take: "An open drawer deserves a second look.",
+      inspect: "Is a weight only a weight?", key: "You are holding a new shape now.", lamps: "The wires are not decoration." }[s];
+    return [G.l1 ? "The drawer hangs open." : "Three tumblers. No instructions.",
+      G.l2 ? "The star sits snug in its socket." : "A socket shaped like a star.",
+      G.shut ? "Three shapes behind the plate." : "A brass plate with grip lines.",
+      G.l2 ? "Three lamps, three buttons, and wires between them." : "Two brass doors, shut tight."][f];
+  }
+  function say(msg) { flashMsg = msg; flashUntil = Date.now() + 3200; render(); }
+
+  // ---------- render ----------
+  var tums = [].slice.call(document.querySelectorAll(".tum")), lamps = [].slice.call(document.querySelectorAll(".lamp")), faces = [].slice.call(document.querySelectorAll(".face"));
+  function render() {
+    cube.style.setProperty("--ry", (-turn * 90) + "deg");
+    var f = facing();
+    faces.forEach(function (el, i) { el.inert = i !== f || !started; el.querySelector(".shade").style.opacity = i === f ? 0 : .6; });
+    tums.forEach(function (b, i) { b.firstChild.innerHTML = sym(G.dials[i]); b.setAttribute("aria-label", "Tumbler " + (i + 1) + ", " + NAMES[G.dials[i]]); });
+    [].forEach.call($("clue").children, function (sp, i) { sp.innerHTML = sym(G.code[i]); });
+    $("shut").classList.toggle("open", G.shut);
+    $("bay").classList.toggle("open", G.l1);
+    $("weight").hidden = G.taken; $("weight").disabled = !G.l1;
+    $("sock").classList.toggle("done", G.l2);
+    $("sockstar").setAttribute("fill", G.l2 ? "url(#br)" : "#000");
+    $("doors").classList.toggle("open", G.l2);
+    lamps.forEach(function (l, i) { l.classList.toggle("on", G.lamps[i]); });
+    [].forEach.call(document.querySelectorAll(".btn3"), function (b) { b.disabled = !G.l2 || G.won; });
+    cube.classList.toggle("spin", G.won); $("lid").classList.toggle("open", G.won); $("beam").classList.toggle("on", G.won);
+    var done = [G.l1, G.l2, G.won];
+    [].forEach.call($("pips").children, function (p, i) { p.classList.toggle("on", done[i]); });
+    $("tray").hidden = !G.item;
+    if (G.item) {
+      $("trayname").textContent = G.item === "key" ? "Star key" : "Brass weight";
+      $("trayic").innerHTML = G.item === "key" ? '<svg class="sym" viewBox="0 0 100 100"><path d="M50 4 62 38 96 50 62 62 50 96 38 62 4 50 38 38Z" fill="url(#br)"/></svg>' : '<span class="orb" style="display:block;width:100%;height:100%"></span>';
+    }
+    // prompt and hint pulse
+    var idle = (Date.now() - lastProg) / 1000, level = !started || G.won ? 0 : idle > T.strongAfter ? 2 : idle > T.hintAfter ? 1 : 0, nudge = level === 2;
+    var p = $("prompt"), live = flashMsg && Date.now() < flashUntil;
+    p.textContent = live ? flashMsg : promptText(level); p.classList.toggle("nudge", level > 0 && !live);
+    [].forEach.call(document.querySelectorAll(".pulse"), function (e) { e.classList.remove("pulse"); });
+    if (nudge) {
+      var s = stageOf(), tg = TARGET[s];
+      if (s === "inspect") $("tray").classList.add("pulse");
+      else if (f !== tg) { $("tl").classList.add("pulse"); $("tr").classList.add("pulse"); }
+      else if (s === "find") $("shut").classList.add("pulse");
+      else if (s === "take") $("weight").classList.add("pulse");
+      else if (s === "key") $("sock").classList.add("pulse");
+    }
+  }
+  function progress() { lastProg = Date.now(); flashMsg = null; }
+
+  // ---------- effects ----------
+  var cv = $("fx"), cx = cv.getContext("2d"), parts = [];
+  function fit() { cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener("resize", fit); fit();
+  function burst(n, big) {
+    var r = $("scene").getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * (big ? .1 : .5);
+    for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = (big ? 5 : 3) + Math.random() * (big ? 13 : 8);
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (big ? 7 : 2), l: 1, s: 2 + Math.random() * 4, c: ["#FD5108", "#FFAA72", "#f6dc9c", "#fff"][rnd(4)] }); }
+  }
+  (function loop() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .32; p.vx *= .985; p.l -= .014;
+      if (p.l <= 0) { parts.splice(i, 1); continue; } cx.globalAlpha = p.l; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s); }
+    cx.globalAlpha = 1; requestAnimationFrame(loop);
+  })();
+  function kick(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function slam(word) { $("slam").textContent = word; kick($("slam"), "on"); }
+  function boom(word, big) { if (T.flash) { kick($("flash"), "on"); kick(stage, "shake"); } burst(big ? 220 : 70, big); slam(word); snd(big ? "win" : "open"); }
+
+  // ---------- sound (small synth for the mock; the real build gets a baked kit) ----------
+  var ac = null, muted = false;
+  function tone(f, t, d, type, g) { var o = ac.createOscillator(), a = ac.createGain(); o.type = type || "triangle"; o.frequency.value = f;
+    a.gain.setValueAtTime(0, ac.currentTime + t); a.gain.linearRampToValueAtTime(g || .2, ac.currentTime + t + .01); a.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + d);
+    o.connect(a); a.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + d + .05); }
+  function snd(k) {
+    if (muted) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+      if (k === "tick") { tone(1900, 0, .04, "square", .07); tone(240, 0, .06, "sine", .2); }
+      else if (k === "slide") { tone(160, 0, .22, "sawtooth", .08); tone(90, .16, .14, "sine", .3); }
+      else if (k === "no") { tone(130, 0, .16, "square", .09); tone(98, .09, .2, "square", .09); }
+      else if (k === "open") { tone(70, 0, .35, "sine", .5); [392, 523, 784].forEach(function (f, i) { tone(f, .05 + i * .07, .4, "triangle", .2); }); }
+      else if (k === "win") { tone(55, 0, .7, "sine", .6); [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, i * .09, .7, "triangle", .2); }); }
+    } catch (e) {}
+  }
+  $("mute").onclick = function () { muted = !muted; this.textContent = muted ? "Sound off" : "Sound on"; };
+
+  // ---------- input ----------
+  function rotate(d) { if (!started || !$("inspect").hidden) return; turn += d; snd("slide"); render(); }
+  $("tl").onclick = function () { rotate(-1); }; $("tr").onclick = function () { rotate(1); };
+  addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") rotate(-1); else if (e.key === "ArrowRight") rotate(1); else if (e.key === "Escape" && !$("inspect").hidden) $("back").click(); });
+  var dragX = null;
+  stage.addEventListener("pointerdown", function (e) { dragX = e.target.closest("button") ? null : e.clientX; });
+  stage.addEventListener("pointerup", function (e) { if (dragX !== null && Math.abs(e.clientX - dragX) > 40) rotate(e.clientX < dragX ? 1 : -1); dragX = null; });
+
+  tums.forEach(function (b, i) { b.onclick = function () {
+    if (G.l1) return;
+    G.dials[i] = (G.dials[i] + 1) % 4; snd("tick"); kick(b, "spin");
+    if (G.dials.join() === G.code.join()) { G.l1 = true; progress(); boom(T.praise[0]); }
+    render();
+  }; });
+  $("shut").onclick = function () { if (G.shut) return; G.shut = true; progress(); snd("slide"); burst(14); render(); };
+  $("weight").onclick = function () { if (!G.l1 || G.taken) return; G.taken = true; G.item = "weight"; progress(); snd("tick"); render(); };
+  $("sock").onclick = function () {
+    if (G.l2) return;
+    if (!G.item) { snd("no"); say("Nothing you have fits a star."); }
+    else if (G.item === "weight") { snd("no"); kick(cube, "wob"); say("It does not fit. The socket is a star and the weight is round."); }
+    else { G.l2 = true; G.item = null; progress(); boom(T.praise[1]); render(); }
+  };
+  $("tray").onclick = function () {
+    $("big").classList.toggle("key", G.item === "key");
+    $("insp").textContent = G.item === "key" ? "A star key." : "A brass weight. Heavy for its size, with a seam around the middle.";
+    $("inspect").hidden = false; $("big").focus();
+  };
+  $("big").onclick = function () {
+    if (G.item !== "weight") return;
+    G.item = "key"; progress(); this.classList.add("key"); snd("open"); burst(40);
+    $("insp").textContent = "It twists open into a star key.";
+    render();
+  };
+  $("back").onclick = function () { $("inspect").hidden = true; render(); };
+  [].forEach.call(document.querySelectorAll(".btn3"), function (b) { b.onclick = function () {
+    if (!G.l2 || G.won) return;
+    LINKS[+b.dataset.b].forEach(function (i) { G.lamps[i] = !G.lamps[i]; }); snd("tick");
+    if (G.lamps.every(Boolean)) win();
+    render();
+  }; });
+
+  function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function win() {
+    G.won = true; turn += 8 - facing(); var ms = Date.now() - t0; progress(); boom(T.winWord, true);
+    $("winw").textContent = T.winWord; $("wint").textContent = "Opened in " + fmt(ms) + ".";
+    $("learn").innerHTML = T.learn.map(function (l) { return "<li><b>" + l[0] + "</b>" + l[1] + "</li>"; }).join("");
+    setTimeout(function () { $("win").hidden = false; $("again").focus(); }, 4200);
+  }
+  function begin() { reset(); turn = 0; started = true; t0 = Date.now(); progress(); $("start").hidden = true; $("win").hidden = true; render(); }
+  $("go").onclick = begin; $("again").onclick = begin;
+  setInterval(function () { if (started && !G.won) { $("clock").textContent = fmt(Date.now() - t0); render(); } }, 500);
+
+  reset(); render();
+  window.__ob = { get G() { return G; }, facing: facing, rotate: rotate, stageOf: stageOf, begin: begin };
+})();
+</script>
+<style>@keyframes wob { 25% { transform: rotateY(-5deg); } 75% { transform: rotateY(5deg); } }</style>
+</body>
+</html>

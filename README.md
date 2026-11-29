@@ -9,6 +9,7 @@ Short browser games, each delivered as one self-contained HTML file. Every game 
 | Flag Rush | `games/flag-rush/dist/flag-rush.html` | [Handoff](games/flag-rush/HANDOFF.md), [stakeholder page](games/flag-rush/STAKEHOLDER.md) |
 | Long Odds | `games/long-odds/dist/long-odds.html` | [Handoff](games/long-odds/HANDOFF.md), [stakeholder page](games/long-odds/STAKEHOLDER.md) |
 | Floor Plan | `games/floor-plan/dist/floor-plan.html` | [Handoff](games/floor-plan/HANDOFF.md), [stakeholder page](games/floor-plan/STAKEHOLDER.md) |
+| Out of the Box (concept mock) | `games/out-of-the-box/dist/out-of-the-box-mock.html` | [Handoff](games/out-of-the-box/HANDOFF.md), [stakeholder page](games/out-of-the-box/STAKEHOLDER.md) |
 
 Each built file opens with a double-click. No server, no install.
 
